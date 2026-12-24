@@ -62,13 +62,15 @@ export default async function TeacherStudentDetail(props) {
             />
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            {inProgress} unit(s) currently in progress.
+            {inProgress === 1
+              ? "1 chapter in progress."
+              : `${inProgress} chapters in progress.`}
           </p>
         </div>
       </header>
 
       <section className="card">
-        <h2 className="font-semibold">Unit-by-unit status</h2>
+        <h2 className="font-semibold">Chapter-by-chapter status</h2>
         {!cls ? (
           <p className="mt-2 text-sm text-slate-500">
             This student has no class assigned.
@@ -79,7 +81,7 @@ export default async function TeacherStudentDetail(props) {
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
                   <th className="py-2 pr-4">#</th>
-                  <th className="py-2 pr-4">Unit</th>
+                  <th className="py-2 pr-4">Chapter</th>
                   <th className="py-2 pr-4">Status</th>
                   <th className="py-2">Updated</th>
                 </tr>

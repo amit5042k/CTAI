@@ -103,10 +103,12 @@ export default async function UnitDetailPage(props) {
           <div className="mt-5 border-t border-slate-100 pt-4 text-sm">
             <span className="text-slate-500">Status: </span>
             <StatusBadge status={status} />
-            <p className="mt-1 text-xs text-slate-500">
-              Your status updates automatically as you answer the practice
-              questions below.
-            </p>
+            {canTrack && (
+              <p className="mt-1 text-xs text-slate-500">
+                Your status updates automatically as you answer the practice
+                questions below.
+              </p>
+            )}
           </div>
         )}
       </header>

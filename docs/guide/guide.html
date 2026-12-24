@@ -1,0 +1,531 @@
+<!doctype html>
+<!--
+  Source of docs/CTAI-Portal-Guide.pdf.
+  To update the guide: edit this file, replace pictures in img/ if a screen has
+  changed, open the file in Chrome and choose Print → Save as PDF
+  (paper A4, margins Default, "Background graphics" ticked).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CTAI Portal — Complete Guide</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 17mm;
+    @bottom-left { content: "CTAI Portal · Complete Guide"; font: 7.5pt Inter, system-ui, sans-serif; color: #94a3b8; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt Inter, system-ui, sans-serif; color: #94a3b8; } }
+  :root { --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --brand: #1f47e0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font: 10pt/1.55 Inter, system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { break-before: page; }
+  h1 { font-size: 18pt; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8pt; padding-bottom: 7pt; border-bottom: 1.5px solid var(--ink); }
+  h1 b { color: var(--brand); margin-right: 5pt; }
+  h2 { font-size: 12.5pt; letter-spacing: -0.01em; margin: 15pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 11pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  .lede { font-size: 11pt; margin-bottom: 9pt; }
+  .muted { color: var(--muted); }
+  code { font: 8.6pt "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; background: #f1f5f9; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+  pre { font: 8.4pt/1.6 "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; background: #0f172a; color: #e2e8f0; border-radius: 7px; padding: 9pt 11pt; margin: 4pt 0 10pt; white-space: pre-wrap; break-inside: avoid; }
+  pre i { color: #94a3b8; font-style: normal; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  ol.steps { list-style: none; padding: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 19pt; margin-bottom: 5pt; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 1.2pt; width: 13pt; height: 13pt; border-radius: 50%; background: var(--brand); color: #fff; font-size: 7.5pt; font-weight: 700; display: grid; place-items: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.9pt; line-height: 1.5; margin: 4pt 0 10pt; }
+  th { text-align: left; font-weight: 600; background: #f8fafc; padding: 4.5pt 6pt; border-bottom: 1.5px solid var(--ink); }
+  td { padding: 4.5pt 6pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; } tr.group { break-after: avoid; }
+  td.c, th.c { text-align: center; }
+  tr.group td { font-weight: 650; background: #eff6ff; }
+  figure { margin: 6pt 0 11pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 6px; }
+  figcaption { font-size: 8.7pt; line-height: 1.45; color: var(--muted); margin-top: 4pt; }
+  figcaption b { color: var(--ink); }
+  .w70 { width: 70%; margin-left: auto; margin-right: auto; } .w80 { width: 80%; margin-left: auto; margin-right: auto; } .w90 { width: 90%; margin-left: auto; margin-right: auto; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; align-items: start; } .two > * { min-width: 0; }
+  .call { border: 1px solid; border-radius: 7px; padding: 8pt 11pt; margin: 7pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+  .call b:first-child { display: block; margin-bottom: 2pt; }
+  .call > :last-child { margin-bottom: 0; }
+  .tip { background: #eff6ff; border-color: #bfdbfe; } .warn { background: #fffbeb; border-color: #fcd34d; }
+  .ok { background: #ecfdf5; border-color: #6ee7b7; } .bad { background: #fef2f2; border-color: #fca5a5; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 8pt 0 11pt; }
+  .cards > div { border: 1px solid var(--line); border-radius: 7px; padding: 8pt 9pt; font-size: 8.8pt; line-height: 1.45; }
+  .cards strong { display: block; font-size: 17pt; line-height: 1.15; letter-spacing: -0.02em; }
+  .roles h3 { margin: 0 0 4pt; } .roles ul { padding-left: 11pt; margin-bottom: 5pt; }
+  .done { color: #047857; font-weight: 650; } .part { color: #b45309; font-weight: 650; }
+  .pill { display: inline-block; font-size: 7.8pt; font-weight: 700; border-radius: 99px; padding: 1pt 6pt; }
+  .must { background: #fee2e2; color: #b91c1c; } .should { background: #fef3c7; color: #92400e; } .could { background: #e0e7ff; color: #3730a3; }
+  .cover { break-before: auto; }
+  .cover .hero { background: var(--brand); color: #fff; border-radius: 12px; padding: 30pt 28pt 32pt; margin-bottom: 20pt; }
+  .cover .hero .logo { width: 30pt; height: 30pt; border-radius: 7px; background: #fff; color: var(--brand); font-weight: 800; font-size: 15pt; display: grid; place-items: center; }
+  .cover .hero p { margin: 0; font-size: 12pt; line-height: 1.5; max-width: 400pt; }
+  .cover h1 { font-size: 32pt; border: 0; padding: 0; margin: 5pt 0 10pt; }
+  .cover .kick { font-size: 8.5pt !important; letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin-top: 18pt !important; }
+  .toc { columns: 2; column-gap: 24pt; list-style: none; padding: 0; margin: 0 0 14pt; }
+  .toc li { border-bottom: 1px solid var(--line); padding: 5pt 0; margin: 0; break-inside: avoid; } .toc b { display: inline-block; width: 18pt; color: var(--brand); }
+  svg text { font-family: Inter, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="hero">
+    <div class="logo">C</div>
+    <p class="kick">Product guide · December 2026</p>
+    <h1>CTAI Portal<br>Complete Guide</h1>
+    <p>Computational Thinking &amp; AI for Classes 3–8: what the app does, how each person uses it, what is finished and what still needs to be done.</p>
+  </div>
+  <figure class="w90"><img src="img/login.jpg" alt="School sign-in page"><figcaption>Every school gets its own branded sign-in page at <code>/&lt;school-code&gt;</code>.</figcaption></figure>
+  <div class="two" style="grid-template-columns:1fr 1fr 1fr; font-size:9pt; margin-top:14pt">
+    <div><h3 style="margin:0">Who this is for</h3>School owners, principals, teachers, and whoever runs the server.</div>
+    <div><h3 style="margin:0">App version</h3>24 December 2026, branch <code>claude/cbse-ctai-curriculum-app-kyooB</code></div>
+    <div><h3 style="margin:0">Curriculum basis</h3>CBSE CT &amp; AI Student and Teacher Handbooks, Classes 3–8, 2026–27 (first edition, March 2026)</div>
+  </div>
+</section>
+
+<section>
+  <h1>Contents</h1>
+  <ol class="toc">
+    <li><b>1</b> The portal at a glance</li><li><b>2</b> How everything fits together</li><li><b>3</b> Who can do what</li><li><b>4</b> Signing in</li><li><b>5</b> Superadmin (portal owner)</li><li><b>6</b> School admin (principal)</li><li><b>7</b> Teacher</li><li><b>8</b> Presenting on the IFP</li><li><b>9</b> Student</li><li><b>10</b> Curriculum coverage</li><li><b>11</b> How grading &amp; progress work</li><li><b>12</b> Security &amp; your data</li><li><b>13</b> Running it on your server</li><li><b>14</b> What's done</li><li><b>15</b> What still needs to be done</li><li><b>16</b> Errors found and fixed</li><li><b>17</b> Quick reference</li><li><b>18</b> Glossary</li>
+  </ol>
+  <div class="call tip"><b>Reading this guide</b>Sections 1–3 explain the idea. Sections 4–9 walk through each person's screens with real screenshots. Sections 10–13 cover content, marking, safety and hosting. Sections 14–16 are the status report: what is finished, what is left, and what was repaired.</div>
+  <div class="call warn"><b>About the screenshots</b>They show the current version with made-up demo data: a school called “Sunrise Public School”, teachers “Ms. Roy” and “Mr. Iyer”, and students “Aarav”, “Diya”, “Kabir” and “Meera”. None of these are real people or accounts.</div>
+</section>
+
+<section>
+  <h1><b>1</b> The portal at a glance</h1>
+  <p class="lede">The CTAI Portal is a website where schools teach the new CBSE <b>Computational Thinking &amp; AI</b> subject for Classes 3 to 8. Students read worked examples and answer practice questions that are marked instantly. Teachers present chapters, decide when each one opens and see every student's progress. Many schools can share one installation, each with its own name, logo and sign-in page.</p>
+  <div class="cards">
+    <div><strong>6</strong>classes (3 to 8)</div><div><strong>80</strong>chapters (68 CT + 12 AI)</div><div><strong>802</strong>auto-marked practice questions</div><div><strong>160</strong>worked examples</div>
+    <div><strong>80</strong>slide presentations for the classroom screen</div><div><strong>80</strong>sets of teacher notes with lesson plans</div><div><strong>4</strong>kinds of user</div><div><strong>∞</strong>schools per installation</div>
+  </div>
+  <figure class="w70"><img src="img/home.jpg" alt="Home page"><figcaption><b>Home page.</b> Anyone can browse the class list and chapter outlines. Examples and practice need a sign-in.</figcaption></figure>
+  <h2>Built with</h2>
+  <table>
+    <thead><tr><th style="width:20%">Part</th><th style="width:38%">Technology</th><th>Why it matters to you</th></tr></thead>
+    <tr><td>Website &amp; server</td><td>Next.js 15 (React 19) on Node.js 20 or newer</td><td>One app serves both the pages and the data; runs on any Node host.</td></tr>
+    <tr><td>Database</td><td>SQLite: a single file, <code>portal.db</code></td><td>No database server to manage. Back up one folder and you have everything.</td></tr>
+    <tr><td>Sign-in</td><td>Signed session cookie, scrambled passwords, authenticator-app codes</td><td>Passwords are never stored in readable form.</td></tr>
+    <tr><td>Screens</td><td>Tailwind CSS</td><td>Works on phones, tablets, laptops and classroom panels.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1><b>2</b> How everything fits together</h1>
+  <p class="lede">Think of the portal as a tree. The portal owner adds schools; each school's admin sets up sections and enrols people; teachers run their own sections.</p>
+  <svg viewBox="0 0 700 330" width="100%" role="img" aria-label="Superadmin, schools, admins and sections">
+    <g fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M350 50V70M180 90V70H530V90M180 140V165M530 140V165M180 215V232M90 250V232H270V250"/></g>
+    <g font-size="12.5" text-anchor="middle">
+      <rect x="260" y="8" width="180" height="42" rx="8" fill="#1f47e0"/><text x="350" y="27" fill="#fff" font-weight="700">Superadmin</text><text x="350" y="42" fill="#fff" font-size="10">owns the whole portal</text>
+      <rect x="80" y="90" width="200" height="50" rx="8" fill="#eff6ff" stroke="#1f47e0"/><text x="180" y="111" font-weight="700">School A · SPS-DEL</text><text x="180" y="128" font-size="10.5" fill="#475569">name · logo · sign-in page</text>
+      <rect x="430" y="90" width="200" height="50" rx="8" fill="#eff6ff" stroke="#1f47e0"/><text x="530" y="111" font-weight="700">School B · GVA-MUM</text><text x="530" y="128" font-size="10.5" fill="#475569">completely separate data</text>
+      <rect x="80" y="165" width="200" height="50" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="180" y="186" font-weight="700">School admin</text><text x="180" y="203" font-size="10.5" fill="#475569">sections · enrolment</text>
+      <rect x="430" y="165" width="200" height="50" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="530" y="186" font-weight="700">School admin</text><text x="530" y="203" font-size="10.5" fill="#475569">…its own sections &amp; people</text>
+      <rect x="10" y="250" width="160" height="66" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="90" y="271" font-weight="700">Section 5-A</text><text x="90" y="288" font-size="10.5" fill="#475569">teachers: Ms. Roy, Mr. Iyer</text><text x="90" y="303" font-size="10.5" fill="#475569">students: Aarav, Diya</text>
+      <rect x="190" y="250" width="160" height="66" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="270" y="271" font-weight="700">Section 5-B</text><text x="270" y="288" font-size="10.5" fill="#475569">teacher: Ms. Roy</text><text x="270" y="303" font-size="10.5" fill="#475569">students: Kabir, Meera</text>
+      <text x="530" y="275" font-size="11" fill="#475569">School B's admin and teachers</text><text x="530" y="291" font-size="11" fill="#475569">cannot see anything in School A.</text>
+    </g>
+  </svg>
+  <h2>The learning loop</h2>
+  <p>This is what happens every time a chapter is taught. The two green steps happen by themselves: no one has to mark anything.</p>
+  <svg viewBox="0 0 700 110" width="100%" role="img" aria-label="The learning loop">
+    <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#64748b"/></marker></defs>
+    <g stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"><path d="M101 36h15"/><path d="M219 36h15"/><path d="M337 36h15"/><path d="M455 36h15"/><path d="M573 36h15"/></g><path d="M641 68v26H51V72" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+    <g font-size="10.8" text-anchor="middle" font-weight="600">
+      <g fill="#eff6ff" stroke="#1f47e0"><rect x="1" y="5" width="99" height="62" rx="8"/><rect x="119" y="5" width="99" height="62" rx="8"/><rect x="237" y="5" width="99" height="62" rx="8"/><rect x="591" y="5" width="99" height="62" rx="8"/></g><g fill="#ecfdf5" stroke="#059669"><rect x="355" y="5" width="99" height="62" rx="8"/><rect x="473" y="5" width="99" height="62" rx="8"/></g>
+      <text x="50" y="33">Teacher presents</text><text x="50" y="48">and unlocks</text><text x="168" y="33">Student studies</text><text x="168" y="48">the examples</text><text x="286" y="33">Student answers</text><text x="286" y="48">a question</text><text x="404" y="33">Marked right</text><text x="404" y="48">or wrong</text><text x="522" y="33">Progress saved</text><text x="522" y="48">and updated</text><text x="640" y="33">Teacher sees it</text><text x="640" y="48">on the dashboard</text>
+    </g><text x="346" y="106" font-size="10" fill="#475569" text-anchor="middle">next chapter, when the class is ready</text>
+  </svg>
+</section>
+
+<section>
+  <h1><b>3</b> Who can do what</h1>
+  <p class="lede">There are four kinds of user. Each sees only what they need, and nothing from other schools.</p>
+  <div class="cards roles">
+    <div><h3>Superadmin</h3><ul><li>Adds, renames and removes schools</li><li>Uploads school logos</li><li>Creates each school's admin</li><li>Can use 2-step sign-in</li></ul><span class="muted">Signs in at <code>/login</code></span></div>
+    <div><h3>School admin</h3><ul><li>Creates sections (5-A, 5-B…)</li><li>Assigns class teachers and co-teachers</li><li>Enrols teachers and students, one by one or from a CSV file</li><li>Resets passwords</li></ul><span class="muted">Signs in at the school's page</span></div>
+    <div><h3>Teacher</h3><ul><li>Sees only their own sections</li><li>Presents chapters on the class screen</li><li>Unlocks chapters per section</li><li>Follows each student's progress</li></ul><span class="muted">Signs in at the school's page</span></div>
+    <div><h3>Student</h3><ul><li>Sees only their own class</li><li>Opens chapters the teacher unlocked</li><li>Practises with instant marking</li><li>Watches their progress grow</li></ul><span class="muted">Signs in at the school's page</span></div>
+  </div>
+  <h2>Permission table</h2>
+  <table>
+    <thead><tr><th>Action</th><th class="c">Superadmin</th><th class="c">School admin</th><th class="c">Teacher</th><th class="c">Student</th></tr></thead>
+    <tr><td>Create / delete schools, upload logos, create school admins</td><td class="c">✓</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>Create sections, assign teachers</td><td class="c">—</td><td class="c">✓ own school</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>Enrol teachers and students, reset their passwords</td><td class="c">—</td><td class="c">✓ own school</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td>Unlock / lock chapters</td><td class="c">—</td><td class="c">no screen yet</td><td class="c">✓ own sections</td><td class="c">—</td></tr>
+    <tr><td>See student progress</td><td class="c">—</td><td class="c">counts only</td><td class="c">✓ own sections</td><td class="c">✓ self</td></tr>
+    <tr><td>Present chapters, read teacher notes</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">—</td></tr>
+    <tr><td>Answer practice questions</td><td class="c">try only</td><td class="c">try only</td><td class="c">try only</td><td class="c">✓ saved, own class</td></tr>
+    <tr><td>Change own password</td><td class="c">✓</td><td class="c">✓</td><td class="c">ask admin</td><td class="c">ask admin</td></tr>
+    <tr><td>Two-step sign-in with an authenticator app</td><td class="c">✓</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr>
+  </table>
+  <div class="call tip"><b>Nobody can sign themselves up</b>Accounts are created from the top down. The only exception is the very first visit to <code>/register</code>, which creates the superadmin once and then switches itself off for good.</div>
+</section>
+
+<section>
+  <h1><b>4</b> Signing in</h1>
+  <div class="two">
+    <div><h3 style="margin-top:0">School users: <code>/&lt;school-code&gt;</code></h3><p>Each school has a branded page, for example <code>/SPS-DEL</code>, with its logo and name above the sign-in box. Share this link with staff and students. An account from another school is refused here, so nobody signs in to the wrong school by accident.</p></div>
+    <div><h3 style="margin-top:0">Portal owner: <code>/login</code></h3><p>The superadmin uses the plain sign-in page. If two-step sign-in is on, a second screen asks for the 6-digit code from the authenticator app. After signing in, everyone lands on their own dashboard.</p></div>
+  </div>
+  <figure class="w70"><img src="img/visitor.jpg" alt="Chapter seen without signing in"><figcaption><b>Without signing in</b> a visitor sees a chapter's outline only. Worked examples and practice appear after sign-in, so signing out is no way round a teacher's lock.</figcaption></figure>
+  <div class="call tip"><b>Built-in sign-in protection</b>
+    <ul><li><b style="display:inline">Too many wrong passwords.</b> After 8 failed tries, that one account pauses for 15 minutes. If the school admin sets a new password, it works straight away.</li><li><b style="display:inline">A whole school is never locked out.</b> Schools often share one internet connection, so mistakes by some children do not block the others. Only an address that fails hundreds of times is paused.</li><li><b style="display:inline">Two-step codes.</b> 6 wrong codes pause that step for 15 minutes.</li><li><b style="display:inline">Password changed or reset.</b> Every other device signed in to that account is signed out at once.</li></ul></div>
+  <div class="call warn"><b>Forgotten passwords</b>There is no “forgot password” email yet. Students and teachers ask their school admin, who sets a new one under Teachers &amp; students → Reset. School admins ask the superadmin. The superadmin can reset their own from the server, even after losing the phone with the authenticator app: see section 17.</div>
+</section>
+
+<section>
+  <h1><b>5</b> Superadmin (portal owner)</h1>
+  <p class="lede">The superadmin runs the installation: adds schools, gives each one an admin, and keeps the owner account secure.</p>
+  <figure class="w90"><img src="img/super-overview.jpg" alt="Superadmin overview"><figcaption><b>Overview.</b> Totals across every school, and the number of admins, teachers and students in each.</figcaption></figure>
+  <figure class="w90"><img src="img/super-schools.jpg" alt="Schools"><figcaption><b>Schools.</b> Add a school with a name and a short code. The code becomes the school's sign-in address, so it must be 2–30 letters, digits or hyphens. A PNG, JPG, WebP or SVG logo can be up to 1 MB; schools without one show their initial.</figcaption></figure>
+  <figure class="w90"><img src="img/super-admins.jpg" alt="School admins"><figcaption><b>School admins.</b> Create the admin for each school, move them between schools, reset their password, or remove them.</figcaption></figure>
+  <h2>Security page</h2>
+  <div class="two">
+    <figure style="margin:0"><img src="img/super-2fa.jpg" alt="Two-step sign-in"></figure>
+    <div><p><b>Change password.</b> Needs the current password; the new one must have at least 8 characters.</p><p><b>Two-step sign-in.</b> Scan the QR code with Google Authenticator or a similar app, then type the code it shows to switch it on. The QR code is made on your own server.</p><div class="call bad"><b>Deleting a school is permanent</b>It removes that school's admins, teachers, students, sections and all progress. There is no undo, so keep backups (section 13).</div></div>
+  </div>
+</section>
+
+<section>
+  <h1><b>6</b> School admin (principal)</h1>
+  <p class="lede">The school admin sets up the school once at the start of the year, then mainly enrols new students and resets passwords.</p>
+  <h2>Setting up a new school year, in order</h2>
+  <ol class="steps">
+    <li><b>Create sections</b> under Classes &amp; sections, for example Class 5 → “A”, Class 5 → “B”.</li>
+    <li><b>Enrol teachers</b> under Teachers &amp; students with a temporary password.</li>
+    <li><b>Assign teachers to sections.</b> Pick a class teacher and tick any other teachers, for example a separate CT &amp; AI teacher.</li>
+    <li><b>Enrol students</b>, a whole class at once from a CSV file or one at a time.</li>
+    <li><b>Share the school link</b> (<code>/SPS-DEL</code>) and each person's sign-in details.</li>
+  </ol>
+  <figure class="w80"><img src="img/admin-overview.jpg" alt="Admin overview"><figcaption><b>Admin overview.</b> Teachers, students and sections in this school, class by class.</figcaption></figure>
+  <figure class="w80"><img src="img/admin-sections.jpg" alt="Sections"><figcaption><b>Sections.</b> Each has one class teacher plus any co-teachers. A teacher only ever sees the sections they are ticked for.</figcaption></figure>
+  <figure class="w90"><img src="img/admin-users.jpg" alt="Teachers and students"><figcaption><b>Teachers &amp; students.</b> Enrol people, move a student to another class or section, reset a password, or remove an account. After each enrolment the form keeps the class and section, ready for the next child.</figcaption></figure>
+  <h2>Enrolling a whole class from a spreadsheet</h2>
+  <ol class="steps">
+    <li>Click <b>Import CSV</b>, then <b>Download the template</b> to start from the right layout.</li>
+    <li>Fill in <b>name, email, class, section, password</b>. Only name and class are required.</li>
+    <li>Save it as CSV (Excel: File → Save As → CSV UTF-8. Google Sheets: File → Download → CSV) and choose the file. Every row is checked first and nothing is added yet.</li>
+    <li>Click <b>Import N students</b>. A file can hold up to 2,000 students.</li>
+    <li>Click <b>Download sign-in details</b> straight away: passwords are stored scrambled and cannot be shown again.</li>
+  </ol>
+  <div class="two">
+    <figure style="margin:0"><img src="img/import-preview.jpg" alt="Import check"><figcaption><b>The check before importing.</b> Problems are listed by row. Those rows are skipped; the rest can be added now.</figcaption></figure>
+    <figure style="margin:0"><img src="img/import-done.jpg" alt="Import finished"><figcaption><b>After the import.</b> Download the file with the new sign-in names and passwords.</figcaption></figure>
+  </div>
+  <table style="margin-top:10pt">
+    <thead><tr><th style="width:32%">In the sheet</th><th>What happens</th></tr></thead>
+    <tr><td>Email left empty</td><td>A sign-in name is made, e.g. <code>diya.patel@sps-del.ctai</code></td></tr>
+    <tr><td>Password left empty</td><td>An easy-to-read one is made, e.g. <code>Mango@4821</code></td></tr>
+    <tr><td><code>6</code>, <code>Class 6</code>, <code>VI</code>, <code>6th</code></td><td>All read as Class 6. <code>6-A</code> in the class column gives class and section together</td></tr>
+    <tr><td>A section that does not exist</td><td>The row is skipped, or the section is created if <i>Create missing sections automatically</i> is ticked. Check the list first: a typing mistake would create a new section</td></tr>
+    <tr><td>The same sheet twice</td><td>Nobody is added twice. Two different students with the same name in one class need an email each</td></tr>
+    <tr><td>No section given</td><td>The student can sign in, but chapters stay locked until the admin puts them in a section</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1><b>7</b> Teacher</h1>
+  <p class="lede">A teacher's dashboard shows only their sections. From here they present chapters, open them to the class and follow every student's progress.</p>
+  <figure class="w90"><img src="img/teacher-dash.jpg" alt="Teacher dashboard"><figcaption><b>Teacher dashboard.</b> One list per section: tick a chapter to open it for that section, or tap <b>▶ Present</b> to show it on the class screen. Below, each student's chapters in progress and completed.</figcaption></figure>
+  <figure class="w80"><img src="img/teacher-student.jpg" alt="One student"><figcaption><b>One student.</b> Click a name to see every chapter's status and when it last changed (Indian time).</figcaption></figure>
+  <h2>Teacher notes on every chapter</h2>
+  <p>Open any chapter while signed in as a teacher, and a <b>Teacher notes</b> panel appears below the practice. Students never see it.</p>
+  <figure class="w90"><img src="img/teacher-notes.jpg" alt="Teacher notes"><figcaption><b>Teacher notes.</b> A timed four-step lesson plan, the thinking skills practised, common misconceptions, quick assessment ideas, and ways to support or stretch students.</figcaption></figure>
+</section>
+
+<section>
+  <h1><b>8</b> Presenting on the IFP</h1>
+  <p class="lede">Each of the 80 chapters has a ready-made, full-screen presentation, so a teacher can explain the topic on the interactive flat panel (IFP) or a projector before students practise on their own.</p>
+  <figure class="w80"><img src="img/teacher-chapter.jpg" alt="Present button"><figcaption><b>Starting.</b> Teachers and admins see <b>▶ Present to class</b> at the top of every chapter. Students never see it.</figcaption></figure>
+  <figure class="w80"><img src="img/deck-explore.jpg" alt="Explore together slide"><figcaption><b>Explore together.</b> Students come up and tap. Here they guide a traveller across a map with compass directions.</figcaption></figure>
+  <h2 style="break-before: page; margin-top: 0">What is in each presentation (10 slides)</h2>
+  <table>
+    <thead><tr><th style="width:26%">Slide</th><th>What the class sees</th></tr></thead>
+    <tr><td>1. Title</td><td>Chapter name, class and school, with an illustration</td></tr>
+    <tr><td>2. Learning goals</td><td>“Today we will learn to…”, the chapter outcomes</td></tr>
+    <tr><td>3. The big idea</td><td>The concept in one sentence, with a picture that shows it</td></tr>
+    <tr><td>4. Explore together</td><td>An interactive illustration: change a cipher key, build numbers with blocks, set a clock, balance a scale, walk a map, light up binary bulbs…</td></tr>
+    <tr><td>5–6. Worked examples</td><td>The solution appears only when the teacher taps <i>Show solution</i></td></tr>
+    <tr><td>7–8. Class check</td><td>Two multiple-choice questions for the whole class, different from the students' own practice</td></tr>
+    <tr><td>9. Activity time</td><td>The chapter's hands-on activity</td></tr>
+    <tr><td>10. Recap</td><td>Key words and an “I can…” statement for each outcome</td></tr>
+  </table>
+  <div class="two">
+    <figure style="margin:0"><img src="img/deck-check.jpg" alt="Class check"><figcaption><b>Class check.</b> Tap an option, then reveal: green is right, red is wrong.</figcaption></figure>
+    <figure style="margin:0"><img src="img/deck-pen.jpg" alt="Pen and notes"><figcaption><b>Pen and notes.</b> Draw on any slide. <i>Notes</i> opens the teacher's private panel for that slide.</figcaption></figure>
+  </div>
+  <h2>Controls</h2>
+  <div class="two">
+    <table style="margin:0">
+      <thead><tr><th>Do this</th><th>To</th></tr></thead>
+      <tr><td>Swipe, ◀ ▶, arrow keys or a clicker</td><td>Previous / next slide</td></tr>
+      <tr><td>⛶ Full screen, or key F</td><td>Fill the whole screen</td></tr>
+      <tr><td>Coloured dots</td><td>Pen on / off. <i>Clear</i> wipes the slide</td></tr>
+      <tr><td>Notes, or key N</td><td>Show / hide teacher notes</td></tr>
+      <tr><td>Key R</td><td>Reveal the answer</td></tr>
+      <tr><td>✕ Exit</td><td>Back to the chapter</td></tr>
+    </table>
+    <div><div class="call tip" style="margin-top:0"><b>Works on any panel</b>Slides scale to any screen, from a laptop to an 86″ panel, and every button is large enough for a finger. Nothing needs installing: open the portal in the panel's browser and sign in as the teacher.</div><div class="call warn"><b>Suggested way to use it</b>Present the chapter (15–20 minutes), unlock it for the section, then let students do the practice. Their progress is recorded by itself.</div></div>
+  </div>
+  <p class="muted" style="margin-top:8pt">There are 37 kinds of illustration, all drawn for this portal: blocks, number lines, fraction bars, balance, money, clocks, maps, angles, symmetry, charts, decision trees, number machines, AI cards and more.</p>
+</section>
+
+<section>
+  <h1><b>9</b> Student</h1>
+  <p class="lede">Students see only their own class. Chapters open as the teacher unlocks them, and every answer is marked the moment it is given.</p>
+  <figure class="w80"><img src="img/student-dash.jpg" alt="Student dashboard"><figcaption><b>Student dashboard.</b> Progress so far, and every chapter with its status. Open chapters are one tap away; the rest show a lock.</figcaption></figure>
+  <figure class="w80"><img src="img/student-locked.jpg" alt="Locked chapter"><figcaption><b>A locked chapter.</b> Even if a student types the address, the examples and questions stay hidden until the teacher unlocks it. The same goes for other classes' chapters.</figcaption></figure>
+  <h2 style="break-before: page; margin-top: 0">Practising: right or wrong, straight away</h2>
+  <p>Each chapter has 2 worked examples and at least 10 practice questions: multiple choice, true/false and short typed answers. A click marks the answer at once, highlights the right option and gives a one-line explanation.</p>
+  <div class="two">
+    <figure style="margin:0"><img src="img/practice-right.jpg" alt="Right answer"><figcaption><b>A right typed answer.</b> “360 degrees” is accepted for 360. The chapter's status updates below it.</figcaption></figure>
+    <figure style="margin:0"><img src="img/practice-wrong.jpg" alt="Wrong answer"><figcaption><b>A wrong choice</b> turns red, the right one turns green, and the explanation says why.</figcaption></figure>
+  </div>
+  <h2>On a phone</h2>
+  <div class="two" style="grid-template-columns: 34% 1fr">
+    <figure style="margin:0"><img src="img/phone-dash.jpg" alt="Student dashboard on a phone"></figure>
+    <div><figure style="margin:0"><img src="img/phone-practice.jpg" alt="Practice on a phone" style="width:70%"></figure><p style="margin-top:8pt">Every page fits a phone screen, so students can practise at home on a parent's phone. Nothing needs installing: they open the school's link and sign in.</p></div>
+  </div>
+</section>
+
+<section>
+  <h1><b>10</b> Curriculum coverage</h1>
+  <p class="lede">The chapter list for every class follows the official CBSE 2026–27 CT &amp; AI handbooks. Classes 3–5 are Computational Thinking only; Classes 6–8 add an Artificial Intelligence part.</p>
+  <table>
+    <thead><tr><th class="c">Class</th><th class="c">CT chapters</th><th class="c">AI chapters</th><th class="c">Examples</th><th class="c">Questions</th><th>AI chapters</th></tr></thead>
+    <tr><td class="c">3</td><td class="c">14</td><td class="c">—</td><td class="c">28</td><td class="c">142</td><td>—</td></tr>
+    <tr><td class="c">4</td><td class="c">14</td><td class="c">—</td><td class="c">28</td><td class="c">140</td><td>—</td></tr>
+    <tr><td class="c">5</td><td class="c">15</td><td class="c">—</td><td class="c">30</td><td class="c">150</td><td>—</td></tr>
+    <tr><td class="c">6</td><td class="c">10</td><td class="c">4</td><td class="c">28</td><td class="c">140</td><td>Intro to AI · Basic Data Concepts · Pattern Recognition &amp; Decision Making · Ethics &amp; Digital Responsibility</td></tr>
+    <tr><td class="c">7</td><td class="c">8</td><td class="c">4</td><td class="c">24</td><td class="c">120</td><td>AI Domains · AI in Industries · Data Visualisation · Ethics &amp; AI Bias</td></tr>
+    <tr><td class="c">8</td><td class="c">7</td><td class="c">4</td><td class="c">22</td><td class="c">110</td><td>AI Project Lifecycle · AI Applications · Data &amp; Fairness · Responsible AI</td></tr>
+    <tr><td class="c"><b>Total</b></td><td class="c"><b>68</b></td><td class="c"><b>12</b></td><td class="c"><b>160</b></td><td class="c"><b>802</b></td><td></td></tr>
+  </table>
+  <h2>Every chapter contains</h2>
+  <div class="two"><ul><li><b>Introduction:</b> the idea in plain words</li><li>Learning outcomes and activities</li><li><b>2 worked examples</b> with full solutions</li><li><b>10 or more marked questions</b> with explanations</li></ul><ul><li><b>Teacher notes:</b> 4-step timed lesson plan, skills, misconceptions, assessment and differentiation ideas</li><li><b>IFP presentation:</b> 10 slides with an interactive illustration and 2 class checks</li></ul></div>
+  <div class="call warn"><b>Where the content comes from</b>Chapter titles and topics match the CBSE handbooks. The introductions, examples, questions and teacher notes were written originally for this portal; they are not copied from the handbooks. In December 2026 every question, example and class check was read through and every sum recalculated (section 16), but this was not done by a teacher. Before rolling out widely, have a subject teacher review the content (to-do item S5).</div>
+  <div class="call tip"><b>CBSE updates</b>When last checked (October 2026), the March 2026 first editions were the current handbooks, with no corrections published.</div>
+</section>
+
+<section>
+  <h1><b>11</b> How grading &amp; progress work</h1>
+  <p class="lede">Nobody marks anything by hand. Every answer is checked on the server, and the chapter's status moves forward by itself.</p>
+  <svg viewBox="0 0 700 92" width="100%" role="img" aria-label="Not started, in progress, completed">
+    <g font-size="13" font-weight="700" text-anchor="middle"><rect x="6" y="20" width="150" height="48" rx="24" fill="#f1f5f9" stroke="#94a3b8"/><text x="81" y="49">Not started</text><rect x="275" y="20" width="150" height="48" rx="24" fill="#fef3c7" stroke="#d97706"/><text x="350" y="49">In progress</text><rect x="544" y="20" width="150" height="48" rx="24" fill="#d1fae5" stroke="#059669"/><text x="619" y="49">Completed</text></g>
+    <g stroke="#64748b" stroke-width="1.8" marker-end="url(#a)"><path d="M160 44h110"/><path d="M429 44h110"/></g><g font-size="10.5" fill="#475569" text-anchor="middle"><text x="215" y="34">first answer</text><text x="215" y="61">(right or wrong)</text><text x="484" y="34">every question</text><text x="484" y="61">right at least once</text></g>
+  </svg>
+  <h2>The rules</h2>
+  <ul>
+    <li><b>In progress</b> as soon as a student answers any question in the chapter.</li>
+    <li><b>Completed</b> when every question has been answered correctly at least once. Wrong tries do not undo earlier right ones, and students can try again freely.</li>
+    <li>Students can only answer chapters of their own class that their teacher has unlocked; otherwise the answer is not even checked. Teachers and admins can try any question, but nothing is recorded.</li>
+    <li>A student who moves up a class starts at zero there. Last year's record is kept and comes back if they are moved back.</li>
+    <li>Every try is stored, so detailed reports can be added later.</li>
+  </ul>
+  <h2>Typed answers are marked fairly</h2>
+  <p>Short typed answers do not need to match letter for letter. The portal accepts what a teacher would accept:</p>
+  <table>
+    <thead><tr><th style="width:44%">Student types</th><th>Accepted because</th></tr></thead>
+    <tr><td><code>240 km</code>, <code>30 cm²</code>, <code>360°</code></td><td>a number with its unit</td></tr>
+    <tr><td><code>₹5</code>, <code>Rs 5</code>, <code>5/-</code></td><td>the ways we write money</td></tr>
+    <tr><td><code>3,600</code> or <code>1,00,000</code></td><td>commas in the right places, international or Indian (<code>36,00</code> is refused)</td></tr>
+    <tr><td><code>six</code>, <code>½</code>, <code>one sixth</code></td><td>number words and fraction signs</td></tr>
+    <tr><td><code>3.15</code> or <code>03:15</code> for 3:15</td><td>the usual ways to write a time</td></tr>
+    <tr><td><code>6 + 3x</code> or <code>3X+6</code>; <code>4.5 x 10^3</code></td><td>spacing, capitals and × signs ignored; equal forms listed</td></tr>
+    <tr><td><code>anonymization</code>, <code>over-fitting</code></td><td>UK or US spelling, with or without a hyphen</td></tr>
+  </table>
+  <p class="muted">Wrong answers are still wrong: <code>2400</code> for 240, <code>5x</code> for 5, or a different word.</p>
+</section>
+
+<section>
+  <h1><b>12</b> Security &amp; your data</h1>
+  <h2 style="margin-top:0">What is protected today</h2>
+  <table>
+    <thead><tr><th style="width:27%">Protection</th><th>What it means</th></tr></thead>
+    <tr><td>Scrambled passwords</td><td>Even someone with the database cannot read them.</td></tr>
+    <tr><td>Safe session cookie</td><td>Sign-in lasts 7 days, cannot be read by scripts, and on an HTTPS site is only ever sent over HTTPS.</td></tr>
+    <tr><td>School separation</td><td>Every request is checked against the person's school and role. One school can never see another's people or progress.</td></tr>
+    <tr><td>Hidden answer keys</td><td>Answers are checked on the server and never sent to the browser beforehand.</td></tr>
+    <tr><td>Real locks</td><td>Examples and questions of a closed chapter are not sent at all: not to visitors, not to other classes, not before the teacher unlocks it.</td></tr>
+    <tr><td>Two-step sign-in</td><td>The portal owner can require a code from an authenticator app.</td></tr>
+    <tr><td>No self-sign-up</td><td>All accounts are created by an admin.</td></tr>
+    <tr><td>Password-guessing limit</td><td>Repeated wrong passwords or codes pause sign-in for 15 minutes (section 4).</td></tr>
+    <tr><td>Private signing key</td><td>Sign-in cookies are signed with <code>JWT_SECRET</code>, or with a random key the app makes once and keeps in the data folder. Sample values from guides are ignored.</td></tr>
+    <tr><td>Up-to-date parts</td><td>In December 2026 the website framework and all other parts were updated; no known security holes remained on 24 December. New ones are found all the time, so repeat this every few months (to-do item M3).</td></tr>
+  </table>
+  <h2>Where your data lives</h2>
+  <p>Everything (schools, accounts, sections, progress, every try) is in one file, <code>portal.db</code>. Logos sit next to it in <code>logos/</code>, and the signing key in <code>.jwt-secret</code> if <code>JWT_SECRET</code> is not set. The folder is chosen with the setting <code>CTAI_DATA_DIR</code>.</p>
+  <div class="two">
+    <div class="call bad"><b>✗ Data inside the app folder</b><code>public_html/</code> is replaced on every Git push.<br><code>public_html/data/portal.db</code> goes with it: accounts lost.</div>
+    <div class="call ok"><b>✓ Data in its own folder</b><code>public_html/</code> is replaced on every push, and that is fine.<br><code>~/ctai-data/portal.db</code> is never touched by a deploy.</div>
+  </div>
+</section>
+
+<section>
+  <h1><b>13</b> Running it on your server</h1>
+  <p>Full step-by-step instructions are in <code>HOSTINGER.md</code> and <code>SYNOLOGY.md</code> in the project. The essentials:</p>
+  <div class="call bad"><b>Why accounts kept disappearing after each commit</b>Hostinger's Git deploy replaces the app folder on every push, and the database used to live inside it. Steps 1 and 2 below keep it in a safe folder instead.</div>
+  <h2>Hostinger (Node.js app + Git deploy)</h2>
+  <ol class="steps">
+    <li><b>Make a data folder outside the app.</b> Over SSH: <code>mkdir -p ~/ctai-data</code></li>
+    <li><b>Set the environment variables</b> in hPanel → Node.js → Environment variables:
+      <table><thead><tr><th style="width:26%">Name</th><th>Value</th></tr></thead><tr><td><code>CTAI_DATA_DIR</code></td><td>full path of that folder, e.g. <code>/home/u123456789/ctai-data</code></td></tr><tr><td><code>NODE_ENV</code></td><td><code>production</code></td></tr><tr><td><code>JWT_SECRET</code></td><td>optional: a long random string that you keep secret. Without it the app makes its own key in the data folder. Changing it signs everyone out</td></tr></table></li>
+    <li><b>Startup file:</b> <code>server.js</code>. Then <b>Run NPM Install</b>, <b>Run NPM Script → build</b>, <b>Restart</b>.</li>
+    <li><b>Check</b> it uses the safe folder: <code>npm run db-status</code> must print your <code>ctai-data</code> path.</li>
+    <li><b>First visit</b> <code>/register</code> once to create the superadmin.</li>
+  </ol>
+  <h2>After each update</h2>
+  <p>A push to GitHub only copies the new code to the server; the site has to be built from it. In hPanel → Node.js: <b>Run NPM Install</b> → <b>Run NPM Script → build</b> → <b>Restart</b>. If your plan has a Deployments page that builds by itself, wait until it says it has finished.</p>
+  <div class="call tip"><b>“The portal is being updated”</b>Until the build is done, visitors see this friendly page instead of an error. It goes away by itself. If it does not, the build did not finish: run the three steps again and read the message of the build.</div>
+  <h2>Synology NAS (Docker)</h2>
+  <p>Put the code in <code>/volume1/docker/ctai-app</code> and the data in a separate <code>/volume1/docker/ctai-data</code>. Set <code>CTAI_DATA_PATH</code> in <code>.env</code> and create the project in Container Manager from the included <code>docker-compose.yml</code>. There are no permissions to set: the app runs as whoever owns the data folder.</p>
+  <h2>Backups</h2>
+  <p>Copy the whole data folder at least once a day, for example over SSH: <code>tar -czf ctai-backup-$(date +%F).tar.gz ~/ctai-data</code>. The code itself is safe in GitHub.</p>
+</section>
+
+<section>
+  <h1><b>14</b> What's done</h1>
+  <table>
+    <thead><tr><th style="width:18%">Area</th><th>Feature</th><th style="width:11%">Status</th></tr></thead>
+    <tr><td rowspan="5"><b>Schools &amp; accounts</b></td><td>Many schools in one installation, fully separated</td><td class="done">Done</td></tr>
+    <tr><td>Own name, logo and sign-in page at <code>/&lt;code&gt;</code> for each school</td><td class="done">Done</td></tr>
+    <tr><td>Superadmin → school admin → teacher / student accounts; no self-sign-up</td><td class="done">Done</td></tr>
+    <tr><td>Sections with a class teacher and co-teachers</td><td class="done">Done</td></tr>
+    <tr><td>Enrol a whole class of students from a CSV file</td><td class="done">Done</td></tr>
+    <tr><td rowspan="3"><b>Security</b></td><td>Password change and reset, limits on wrong passwords, two-step sign-in for the superadmin</td><td class="done">Done</td></tr>
+    <tr><td>Hidden answer keys, real chapter locks, school separation</td><td class="done">Done</td></tr>
+    <tr><td>Website framework and all parts updated, no known holes (24 December 2026)</td><td class="done">Done</td></tr>
+    <tr><td rowspan="4"><b>Teaching</b></td><td>Teachers see only their own sections; chapters unlocked per section</td><td class="done">Done</td></tr>
+    <tr><td>Progress of every student, chapter by chapter</td><td class="done">Done</td></tr>
+    <tr><td>Teacher notes for all 80 chapters</td><td class="done">Done</td></tr>
+    <tr><td>IFP presentations for all 80 chapters</td><td class="done">Done</td></tr>
+    <tr><td rowspan="4"><b>Learning</b></td><td>80 chapters, 160 worked examples, 802 questions with explanations</td><td class="done">Done</td></tr>
+    <tr><td>Instant right / wrong, fair marking of typed answers</td><td class="done">Done</td></tr>
+    <tr><td>Automatic progress; dashboard with locks and direct links</td><td class="done">Done</td></tr>
+    <tr><td>All pages fit phones</td><td class="done">Done</td></tr>
+    <tr><td rowspan="2"><b>Running it</b></td><td>One-file database in a folder of your choice; Hostinger and Synology guides</td><td class="done">Done</td></tr>
+    <tr><td>Tools: <code>create-admin</code>, <code>db-status</code></td><td class="done">Done</td></tr>
+    <tr><td><b>Reports</b></td><td>Every try is recorded, but not yet shown as reports</td><td class="part">Partly</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1><b>15</b> What still needs to be done</h1>
+  <p>Listed by priority. <span class="pill must">Must</span> before real students use it. <span class="pill should">Should</span> for a smooth school year. <span class="pill could">Could</span> nice improvements.</p>
+  <table>
+    <thead><tr><th style="width:7%">#</th><th>What</th><th style="width:38%">Why</th><th style="width:13%">Who</th></tr></thead>
+    <tr><td><span class="pill must">M1</span></td><td>Set <code>CTAI_DATA_DIR</code> on Hostinger (section 13) and confirm it with <code>npm run db-status</code>.</td><td>Stops accounts being wiped on every push.</td><td>You</td></tr>
+    <tr><td><span class="pill must">M2</span></td><td>HTTPS on the domain (Hostinger's free SSL), and a daily backup of the data folder.</td><td>Passwords must not travel unprotected. One folder holds everything, and a deleted school cannot be undone.</td><td>You</td></tr>
+    <tr><td><span class="pill must">M3</span></td><td>Update the app's parts every few months.</td><td>New security holes are found in all software over time.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S1</span></td><td>Bulk import of teachers (students are done).</td><td>Teachers are still added one at a time.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S2</span></td><td>Reports: results per question for a section, download as CSV or PDF.</td><td>The tries are already stored; teachers need to see weak areas.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S3</span></td><td>Forgot-password by email; let teachers change their own password.</td><td>Less work for admins.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S4</span></td><td>Year-end promotion: move a whole section to the next class.</td><td>Needed every April.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S5</span></td><td>Review of all questions, examples and teacher notes by a subject teacher.</td><td>The content has been checked for mistakes, but not yet by an educator.</td><td>Teachers</td></tr>
+    <tr><td><span class="pill should">S6</span></td><td>Two-step sign-in for school admins.</td><td>Admins can reset every password in their school.</td><td>Developer</td></tr>
+    <tr><td><span class="pill should">S7</span></td><td>Automatic tests on every push.</td><td>Would catch most errors before they reach the server.</td><td>Developer</td></tr>
+    <tr><td><span class="pill could">C1</span></td><td>Pictures in the students' questions and examples.</td><td>The handbooks are very visual; so far only the slides have illustrations.</td><td>Developer + teachers</td></tr>
+    <tr><td><span class="pill could">C2</span></td><td>Hindi / bilingual content and screens.</td><td>Wider reach.</td><td>Translator + developer</td></tr>
+    <tr><td><span class="pill could">C3</span></td><td>Assignments and timed tests with due dates.</td><td>Formal assessment, not just practice.</td><td>Developer</td></tr>
+    <tr><td><span class="pill could">C4</span></td><td>Badges and streaks.</td><td>Motivation for younger classes.</td><td>Developer</td></tr>
+    <tr><td><span class="pill could">C5</span></td><td>Install as a phone app, with offline reading.</td><td>Easier on shared or slow connections.</td><td>Developer</td></tr>
+    <tr><td><span class="pill could">C6</span></td><td>Record of admin actions (who deleted or reset what).</td><td>Accountability.</td><td>Developer</td></tr>
+  </table>
+  <div class="call tip"><b>Suggested order</b>This week: M1 and M2, both quick server settings. Then S5 with your teachers, alongside S2 and S4 before the new school year.</div>
+</section>
+
+<section>
+  <h1><b>16</b> Errors found and fixed</h1>
+  <h2 style="margin-top:0">Full review, 24 December 2026</h2>
+  <p>Every screen, every question, all 800 slides, the security of the installed parts and the hosting set-up were checked. Each fix was tried on a running copy of the portal.</p>
+  <table>
+    <thead><tr><th style="width:52%">What was wrong</th><th>Now</th></tr></thead>
+    <tr class="group"><td colspan="2">Security</td></tr>
+    <tr><td>The website framework (Next.js 14) had serious, publicly known security holes.</td><td>Updated to version 15, with every other part. No known holes left.</td></tr>
+    <tr><td>Signing out was a way round the locks: visitors could open every chapter's examples and practice.</td><td>Visitors see outlines only.</td></tr>
+    <tr><td>On some HTTPS sites the sign-in cookie was not limited to HTTPS. (An earlier edition of this guide said it was.)</td><td>It is, on every HTTPS site.</td></tr>
+    <tr><td>The Docker set-up signed cookies with a key printed in the project, unless you set your own.</td><td>The app makes a private key by itself.</td></tr>
+    <tr class="group"><td colspan="2">Signing in, marking and progress</td></tr>
+    <tr><td>30 mistyped passwords locked out a whole school that shares one internet connection.</td><td>Only the account concerned is paused.</td></tr>
+    <tr><td>A paused account stayed paused even after the admin set a new password.</td><td>The new password works at once.</td></tr>
+    <tr><td>After moving up a class, a student's old chapters were counted in the new class.</td><td>Only the current class counts.</td></tr>
+    <tr><td>Fair typed answers such as <code>30 cm²</code>, <code>½</code> or <code>six</code> were marked wrong.</td><td>Accepted (section 11).</td></tr>
+    <tr class="group"><td colspan="2">Questions and slides</td></tr>
+    <tr><td>Some questions had a wrong key, two right answers, or a hint that was the answer. Others repeated a question of the same chapter.</td><td>135 of 802 questions, 3 examples and 56 class checks corrected or replaced.</td></tr>
+    <tr><td>Slides: the growing cube was drawn scrambled; rotation patterns did not match their order; the balance, map labels and some text were cut off or ran off the slide.</td><td>Redrawn. All 800 slides checked, with every button pressed many times.</td></tr>
+    <tr class="group" style="break-before: page"><td colspan="2">Screens and hosting</td></tr>
+    <tr><td>On phones, pages were wider than the screen.</td><td>Every page fits.</td></tr>
+    <tr><td>The student dashboard's chapter cards did not open the chapter or show locks.</td><td>They do.</td></tr>
+    <tr><td>After a push, visitors saw a bare “503” error until the site was rebuilt.</td><td>A friendly “being updated” page, and the site starts by itself after the build.</td></tr>
+    <tr><td>The Docker container could not write its own data folder, so it kept restarting.</td><td>It runs as the folder's owner.</td></tr>
+    <tr><td>An owner who lost the phone with the authenticator app had no way back in.</td><td><code>create-admin … --reset-2fa</code> (section 17).</td></tr>
+  </table>
+  <h2>Earlier reviews</h2>
+  <ul>
+    <li><b>October 2026.</b> Chapters could be marked complete without answering; practice showed only 3 of 10 questions; the two-step secret was sent to an outside website; Class 6 AI Chapter 4 was missing; right typed answers were refused.</li>
+    <li><b>November 2026, security.</b> Teachers could list students of other schools; locks could be bypassed from another class; old sessions stayed valid after a password change; no limit on guessing passwords; cookies signed with a key printed in the code; school codes that broke the sign-in address; unsafe SVG logos.</li>
+    <li><b>Early December 2026.</b> Signed-in users could read admin pages by typing the address; an old server process blocked the new one after a restart (a cause of “503 Service Unavailable”); sign-in did nothing on sites without HTTPS; connection problems were shown as wrong answers.</li>
+  </ul>
+</section>
+
+<section>
+  <h1><b>17</b> Quick reference</h1>
+  <h2 style="margin-top:0">Addresses</h2>
+  <table>
+    <thead><tr><th style="width:42%">Address</th><th style="width:19%">Who</th><th>What</th></tr></thead>
+    <tr><td><code>/</code> and <code>/curriculum</code></td><td>Everyone</td><td>Home page; classes and chapter outlines</td></tr>
+    <tr><td><code>/&lt;SCHOOL-CODE&gt;</code></td><td>School users</td><td>Branded sign-in, e.g. <code>/SPS-DEL</code></td></tr>
+    <tr><td><code>/login</code></td><td>Superadmin</td><td>Owner sign-in</td></tr>
+    <tr><td><code>/register</code></td><td>First visit only</td><td>Creates the superadmin once, then switches off</td></tr>
+    <tr><td><code>/superadmin</code></td><td>Superadmin</td><td>Schools, school admins, security</td></tr>
+    <tr><td><code>/admin</code></td><td>School admin</td><td>Sections, teachers &amp; students, security</td></tr>
+    <tr><td><code>/dashboard/teacher</code></td><td>Teacher</td><td>Unlocks and student progress</td></tr>
+    <tr><td><code>/dashboard/student</code></td><td>Student</td><td>Own chapters and progress</td></tr>
+    <tr><td><code>/curriculum/5/c5-ct-3/present</code></td><td>Teacher, admins</td><td>Full-screen presentation of a chapter</td></tr>
+  </table>
+  <h2>Server commands</h2>
+  <pre><i># which database is in use, and what is in it</i>
+npm run db-status
+
+<i># forgot the superadmin password? (also works for a school admin)</i>
+npm run create-admin -- --email you@example.com --password 'NewPass123'
+
+<i># lost the phone with the authenticator app as well</i>
+npm run create-admin -- --email you@example.com --password 'NewPass123' --reset-2fa
+
+<i># create a school admin from the command line</i>
+npm run create-admin -- --role admin --school SPS-DEL --email principal@example.com --password 'NewPass123'</pre>
+  <p class="muted">On Hostinger, start each command with <code>CTAI_DATA_DIR=~/ctai-data</code> so it works on the right database.</p>
+  <h2>Password rules</h2>
+  <table>
+    <thead><tr><th style="width:26%">Account</th><th style="width:22%">Minimum length</th><th>Who can reset it</th></tr></thead>
+    <tr><td>Superadmin</td><td>8 characters</td><td>Self (Security page), or the command above</td></tr>
+    <tr><td>School admin</td><td>8 characters</td><td>Self, or the superadmin</td></tr>
+    <tr><td>Teacher, student</td><td>6 characters</td><td>Their school admin</td></tr>
+  </table>
+</section>
+
+<section>
+  <h1><b>18</b> Glossary</h1>
+  <table>
+    <tr><td style="width:26%"><b>CT</b></td><td>Computational Thinking: breaking problems down, spotting patterns, working step by step.</td></tr>
+    <tr><td><b>AI</b></td><td>Artificial Intelligence, taught in Classes 6–8.</td></tr>
+    <tr><td><b>School code</b></td><td>Short name for a school, e.g. <code>SPS-DEL</code>; also its sign-in address.</td></tr>
+    <tr><td><b>Section</b></td><td>A class group such as 5-A, with its own teachers and chapter unlocks.</td></tr>
+    <tr><td><b>Unlock</b></td><td>A teacher opening a chapter for one section.</td></tr>
+    <tr><td><b>IFP</b></td><td>Interactive flat panel, the large touch screen in a classroom.</td></tr>
+    <tr><td><b>CSV</b></td><td>A simple spreadsheet file that Excel and Google Sheets can save.</td></tr>
+    <tr><td><b>Two-step sign-in (2FA)</b></td><td>A 6-digit code from an app on your phone, needed in addition to the password.</td></tr>
+    <tr><td><b>Build</b></td><td>Turning the project's code into the finished website, once after every update.</td></tr>
+    <tr><td><b><code>portal.db</code></b></td><td>The single file that holds all data.</td></tr>
+    <tr><td><b><code>CTAI_DATA_DIR</code></b></td><td>Server setting that says where <code>portal.db</code> and the logos live.</td></tr>
+    <tr><td><b><code>JWT_SECRET</code></b></td><td>Optional server setting: the key that signs sign-in cookies.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

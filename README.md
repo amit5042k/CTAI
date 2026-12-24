@@ -71,6 +71,7 @@ data/
   present/             Slide pictures, prompts and class checks
 lib/                 Database, sign-in, marking, access rules
 scripts/             create-admin, db-status
+docs/                The PDF guide; its source is docs/guide/guide.html
 server.js            Starts the app in production
 ```
 

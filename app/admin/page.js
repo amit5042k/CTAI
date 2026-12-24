@@ -80,7 +80,7 @@ export default async function AdminOverview() {
                       href={`/curriculum/${c.classLevel}`}
                       className="text-brand-700 hover:underline"
                     >
-                      View units →
+                      View chapters →
                     </Link>
                   </td>
                 </tr>

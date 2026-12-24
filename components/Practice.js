@@ -193,7 +193,7 @@ export default function Practice({ unitId, exercises, canTrack }) {
           <div className="mt-3 flex gap-2">
             <input
               className="input"
-              placeholder="Type your answer and press Enter"
+              placeholder="Type your answer"
               value={shortText}
               disabled={feedback !== null || submitting}
               onChange={(e) => setShortText(e.target.value)}
