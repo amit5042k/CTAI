@@ -5,18 +5,19 @@ import { getCurrentUser } from "@/lib/auth";
 export default async function HomePage() {
   const user = await getCurrentUser();
   const classes = listClasses();
+  const chapterCount = classes.reduce((sum, c) => sum + c.unitCount, 0);
   return (
     <div className="space-y-12">
       <section className="grid gap-8 md:grid-cols-2 md:items-center">
         <div>
           <p className="tag">Class 3 – 8 · 2026-27</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
-            Coding, Computational Thinking & AI for Class 3 – 8
+            Computational Thinking & AI for Class 3 – 8
           </h1>
           <p className="mt-4 text-lg text-slate-600">
-            A guided curriculum portal for the CTAI subject. Students
-            learn step-by-step with hands-on activities; teachers track
-            progress and assign units.
+            A guided curriculum portal for the CTAI subject. Students learn
+            step by step and practise with instant marking; teachers present
+            chapters, unlock them for their sections and track progress.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/curriculum" className="btn-primary">
@@ -46,14 +47,17 @@ export default async function HomePage() {
         </div>
         <div className="card">
           <h3 className="text-lg font-semibold text-slate-800">
-            What's inside
+            What&apos;s inside
           </h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
-            <li>• 6 grade levels — Class 3 through Class 8</li>
-            <li>• Computational thinking, block coding, Python</li>
-            <li>• AI literacy, ethics, and project work</li>
-            <li>• Separate student & teacher logins</li>
-            <li>• Track unit progress as you learn</li>
+            <li>
+              • {chapterCount} chapters — Class {classes[0].classLevel} to
+              Class {classes[classes.length - 1].classLevel}
+            </li>
+            <li>• Computational thinking in every class</li>
+            <li>• AI literacy, ethics and projects in Classes 6 to 8</li>
+            <li>• Worked examples and practice with instant marking</li>
+            <li>• Ready-made slides for teachers to present in class</li>
           </ul>
         </div>
       </section>
@@ -73,7 +77,7 @@ export default async function HomePage() {
                 <span className="text-sm font-semibold text-brand-600">
                   Class {c.classLevel}
                 </span>
-                <span className="tag">{c.pillars.length} pillars</span>
+                <span className="tag">{c.unitCount} chapters</span>
               </div>
               <h3 className="mt-2 text-lg font-semibold text-slate-900">
                 {c.title}

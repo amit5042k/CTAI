@@ -3,11 +3,20 @@ import bcrypt from "bcryptjs";
 import { findUserByEmail, findSchoolByCode, publicUser } from "@/lib/db";
 import { startSession } from "@/lib/auth";
 import { signChallenge } from "@/lib/twoFactor";
-import { retryAfter, recordFailure, clearFailures, clientIp } from "@/lib/rateLimit";
+import {
+  accountKey,
+  addressKey,
+  clearFailures,
+  isLimited,
+  recordFailure,
+} from "@/lib/rateLimit";
 
-// Failed sign-ins allowed per 15 minutes, per account and per network address.
+// Failed sign-ins allowed per 15 minutes. The account limit stops password
+// guessing. The address limit only stops one machine trying many accounts:
+// a whole school often shares one address, so it has to leave room for a
+// computer lab full of children mistyping their passwords.
 const MAX_PER_ACCOUNT = 8;
-const MAX_PER_IP = 30;
+const MAX_PER_ADDRESS = 300;
 
 export async function POST(req) {
   try {
@@ -18,11 +27,11 @@ export async function POST(req) {
         { status: 400 },
       );
     }
-    const acctKey = `login:acct:${String(email).trim().toLowerCase()}`;
-    const ipKey = `login:ip:${clientIp(req)}`;
+    const account = accountKey(email);
+    const address = addressKey(req);
     if (
-      retryAfter([acctKey], MAX_PER_ACCOUNT) ||
-      retryAfter([ipKey], MAX_PER_IP)
+      isLimited(account, MAX_PER_ACCOUNT) ||
+      isLimited(address, MAX_PER_ADDRESS)
     ) {
       return NextResponse.json(
         { error: "Too many failed attempts. Please wait 15 minutes and try again." },
@@ -34,13 +43,13 @@ export async function POST(req) {
       ? await bcrypt.compare(String(password), user.passwordHash)
       : false;
     if (!ok) {
-      recordFailure([acctKey, ipKey]);
+      recordFailure(account, address);
       return NextResponse.json(
         { error: "Invalid email or password" },
         { status: 401 },
       );
     }
-    clearFailures([acctKey]);
+    clearFailures(account);
 
     if (schoolCode) {
       const school = findSchoolByCode(schoolCode);

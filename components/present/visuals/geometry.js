@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp, gcd, polar, regularPolygon } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, clamp, gcd, polar, regularPolygon, sin, cos } from "./kit";
 
 // ---------------------------------------------------------------- solids
 const SOLID = {
@@ -118,11 +118,13 @@ export function Symmetry({ mode = "mirror", cells = [], size = 8, order = 4, int
     const petal = "M0,0 C40,-40 40,-120 0,-160 C-40,-120 -40,-40 0,0 Z";
     return (
       <Panel readout={`Turned ${turns * (360 / order)}°${turns && turns % order === 0 ? " — back to the start!" : turns ? " — still looks the same!" : ""} · order of rotation ${order}`}
-        controls={interactive && <><Btn wide onClick={() => setTurns((t) => t + 1)}>{`Turn ${360 / order}° ↻`}</Btn><Btn wide onClick={() => setTurns(0)}>Reset</Btn></>}>
+        controls={interactive && <><Btn wide onClick={() => setTurns((t) => t + 1)}>{`Turn ${360 / order}° ↻`}</Btn><Btn wide onClick={() => setTurns(0)}>Reset</Btn>
+          <span style={{ flexBasis: "100%", textAlign: "center", fontSize: 22, color: C.muted }}>The red dot only shows how far we have turned</span></>}>
         <Svg w={420} h={420}>
           <g transform={`translate(210,210) rotate(${turns * (360 / order)})`} style={{ transition: "transform .6s" }}>
+            {/* All petals look alike: two colours would halve the order. */}
             {Array.from({ length: order }, (_, k) => (
-              <path key={k} d={petal} transform={`rotate(${(360 / order) * k})`} fill={SOFT[k % 2 ? 1 : 0]} stroke={PAL[k % 2 ? 1 : 0]} strokeWidth={4} />
+              <path key={k} d={petal} transform={`rotate(${(360 / order) * k})`} fill={C.orangeSoft} stroke={C.orange} strokeWidth={4} />
             ))}
             <circle cx={0} cy={-120} r={14} fill={C.red} />
           </g>
@@ -223,7 +225,7 @@ export function Lines({ mode = "transversal", angle = 60, interactive }) {
   }
   // two parallel lines cut by a transversal; 8 angles, tap one to see its equals
   const y1 = 150, y2 = 350, cx1 = 450 + 100 / Math.tan(a * Math.PI / 180), cx2 = 450 - 100 / Math.tan(a * Math.PI / 180);
-  const dx = Math.cos(a * Math.PI / 180) * 240, dy = Math.sin(a * Math.PI / 180) * 240;
+  const dx = cos(a * Math.PI / 180) * 240, dy = sin(a * Math.PI / 180) * 240;
   const ints = [[cx1, y1], [cx2, y2]];
   // angle k at intersection: 0 top-right, 1 top-left, 2 bottom-left, 3 bottom-right
   const val = (k) => (k % 2 === 0 ? a : 180 - a);

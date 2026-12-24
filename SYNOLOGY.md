@@ -19,14 +19,16 @@ You'll need:
 In **File Station**, create these two SEPARATE folders inside the `docker`
 shared folder:
 
-1. `/volume1/docker/ctai-app-app/` — code and Dockerfile go here.
-2. `/volume1/docker/ctai-app-data/` — `portal.db` and uploaded school logos
+1. `/volume1/docker/ctai-app/` — code and Dockerfile go here.
+2. `/volume1/docker/ctai-data/` — `portal.db` and uploaded school logos
    go here.
 
 > **Why two folders?** Keeping the database OUTSIDE the app folder means
 > `git pull` / `git clone` / "redeploy" / "delete container and recreate"
 > can never wipe your accounts. The database is mounted into the
 > container as a volume from `ctai-data` and is independent of the code.
+>
+> No permissions to set: the app runs as whoever owns `ctai-data`.
 
 ---
 
@@ -57,11 +59,11 @@ You should now have `/volume1/docker/ctai-app/app/Dockerfile` etc.
 
 ---
 
-## 3. Set the JWT secret AND the data path
+## 3. Set the data path and the sign-in key
 
 1. Open **Text Editor** (DSM) on the file
    `/volume1/docker/ctai-app/app/.env` (create it).
-2. Generate a long random string. On a Mac/Linux:
+2. Generate a long random string for the sign-in key. On a Mac/Linux:
    `openssl rand -hex 32`. On Windows PowerShell:
    `[Convert]::ToHexString((1..32 | ForEach-Object {Get-Random -Max 256}))`
 3. Save the file with these two lines:
@@ -71,7 +73,8 @@ You should now have `/volume1/docker/ctai-app/app/Dockerfile` etc.
    CTAI_DATA_PATH=/volume1/docker/ctai-data
    ```
 
-`docker-compose.yml` reads both. `CTAI_DATA_PATH` points the container's
+`docker-compose.yml` reads both. (Without `JWT_SECRET` the app makes its own
+key and keeps it in the data folder.) `CTAI_DATA_PATH` points the container's
 `/data` mount at the **separate** `ctai-data` folder you made in step 1.
 Because that folder is outside the app folder, every redeploy/rebuild/
 zip-extract leaves your database completely alone.
@@ -88,23 +91,24 @@ zip-extract leaves your database completely alone.
 4. Source: **Use existing docker-compose.yml**. Container Manager picks up
    the `docker-compose.yml` already in the folder.
 5. Click **Next → Next → Done**. Container Manager builds the image (this
-   takes 3-5 minutes the first time because it compiles `better-sqlite3`).
+   takes a few minutes the first time).
 6. Once the project is **Running**, browse to
    `http://<nas-ip>:3000` from any device on the same network.
 
 ### DSM 6 — Docker package
 
-DSM 6 doesn't expose a Compose UI. SSH into the NAS:
+DSM 6 doesn't expose a Compose UI. SSH into the NAS (DSM 6 has the older
+command, with a hyphen):
 
 ```bash
 cd /volume1/docker/ctai-app/app
-sudo docker compose up -d --build
+sudo docker-compose up -d --build
 ```
 
 Watch logs with:
 
 ```bash
-sudo docker compose logs -f
+sudo docker-compose logs -f
 ```
 
 ---
@@ -136,10 +140,7 @@ To put the portal on a friendly domain like
      **Port**: 443
    - **Destination — Protocol**: HTTP, **Hostname**: `localhost`,
      **Port**: 3000
-4. **Custom Header tab**: tick **WebSocket** so Next.js's HMR/RSC
-   streaming works (only needed if you ever toggle dev mode; harmless for
-   prod).
-5. Save. The portal is now reachable at the HTTPS URL.
+4. Save. The portal is now reachable at the HTTPS URL.
 
 You can now keep port 3000 closed on your router and only expose 443.
 
@@ -151,7 +152,7 @@ You can now keep port 3000 closed on your router and only expose 443.
 ssh <dsm-user>@<nas-ip>
 cd /volume1/docker/ctai-app/app
 git pull
-sudo docker compose up -d --build
+sudo docker compose up -d --build     # DSM 6: docker-compose
 ```
 
 The SQLite database in `/volume1/docker/ctai-data/portal.db` is preserved
@@ -174,8 +175,10 @@ and after a redeploy to confirm the database is the same file on disk.
 
 Back up `/volume1/docker/ctai-data/`. That folder contains:
 
-- `portal.db` — every account, school, section, progress and attempt.
+- `portal.db` (and `portal.db-wal`, `portal.db-shm` while the app runs) —
+  every account, school, section, progress and attempt. Copy them together.
 - `logos/` — uploaded school logos.
+- `.jwt-secret` — the sign-in key, if you did not set `JWT_SECRET`.
 
 Synology's **Hyper Backup** can include this folder in your scheduled
 backup target. You do NOT need to back up `/volume1/docker/ctai-app/`
@@ -187,8 +190,9 @@ backup target. You do NOT need to back up `/volume1/docker/ctai-app/`
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| Build fails on `better-sqlite3` | Missing build tools | The Dockerfile already installs them; if you're not using Docker, run on the NAS shell: `apk add python3 make g++` (Alpine) or use the Docker path |
-| `503` after deploy | Container restarting because `JWT_SECRET` isn't set | Set it in `/volume1/docker/ctai-app/app/.env` and restart |
+| Build stops while downloading | The NAS lost its internet connection | Run the build again |
+| Container keeps restarting | It cannot write its data | `sudo docker logs ctai` shows the reason. Check that `ctai-data` exists and that `CTAI_DATA_PATH` in `.env` points to it |
+| Forgot the superadmin password, or lost the phone with the authenticator app | — | `sudo docker exec ctai npm run create-admin -- --email <your email> --password <new password> --reset-2fa` |
 | **All accounts disappear after a redeploy** | The data folder is inside the app folder and gets wiped, OR the volume isn't mounted | (1) Make sure `/volume1/docker/ctai-data` exists separately. (2) Make sure your `.env` has `CTAI_DATA_PATH=/volume1/docker/ctai-data`. (3) Run `sudo docker exec ctai npm run db-status` — the file path it reports must be `/data/portal.db` and the size > 0 |
 | Can't reach `http://<nas-ip>:3000` | DSM firewall | Control Panel → Security → Firewall → allow TCP 3000 in the NAS profile |
 | Port 3000 already used by another service | Port collision | Change the **left** side of `"3000:3000"` in `docker-compose.yml` to e.g. `"3100:3000"` and use `:3100` in URLs |

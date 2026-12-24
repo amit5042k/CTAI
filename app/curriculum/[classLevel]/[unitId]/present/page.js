@@ -14,7 +14,8 @@ const STAFF = new Set(["teacher", "admin", "superadmin"]);
 // from the curriculum; the illustration, explore prompt, key words and class
 // checks come from data/presentations.js. Teacher notes are spread across
 // the slides so the right guidance is at hand on each one.
-export default async function PresentPage({ params }) {
+export default async function PresentPage(props) {
+  const params = await props.params;
   const cls = getClass(params.classLevel);
   if (!cls) return notFound();
   const base = cls.units.find((u) => u.id === params.unitId);

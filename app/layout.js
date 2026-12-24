@@ -7,9 +7,9 @@ import LogoutButton from "@/components/LogoutButton";
 import Brand from "@/components/Brand";
 
 export const metadata = {
-  title: "CTAI Portal — Coding, Computational Thinking & AI (Class 3-8)",
+  title: "CTAI Portal — Computational Thinking & AI (Class 3-8)",
   description:
-    "An interactive curriculum portal for the CTAI subject (Coding, Computational Thinking & AI) for Classes 3 to 8, with separate logins for students and teachers.",
+    "An interactive curriculum portal for Computational Thinking and Artificial Intelligence (CTAI) for Classes 3 to 8, with separate logins for students and teachers.",
 };
 
 // Reserved top-level routes that must NOT be treated as school codes.
@@ -24,8 +24,8 @@ const RESERVED = new Set([
   "api",
 ]);
 
-function schoolFromPath() {
-  const pathname = headers().get("x-pathname") || "";
+async function schoolFromPath() {
+  const pathname = (await headers()).get("x-pathname") || "";
   // Match exactly /something or /something/...
   const m = pathname.match(/^\/([^/?#]+)/);
   if (!m) return null;
@@ -38,16 +38,16 @@ function schoolFromPath() {
 export default async function RootLayout({ children }) {
   const user = await getCurrentUser();
   const userSchool = user?.schoolId ? findSchoolById(user.schoolId) : null;
-  const pathSchool = userSchool ? null : schoolFromPath();
+  const pathSchool = userSchool ? null : await schoolFromPath();
   const brandSchool = userSchool || pathSchool;
 
   return (
     <html lang="en">
       <body>
         <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
             <Brand school={brandSchool} />
-            <nav className="flex items-center gap-4 text-sm">
+            <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               <Link href="/curriculum" className="hover:text-brand-700">
                 Curriculum
               </Link>
@@ -67,14 +67,9 @@ export default async function RootLayout({ children }) {
                   >
                     Dashboard
                   </Link>
-                  <span className="text-slate-500">
+                  <span className="hidden text-slate-500 sm:inline">
                     {user.name}{" "}
                     <span className="tag ml-1">{user.role}</span>
-                    {userSchool && (
-                      <span className="ml-1 text-xs text-slate-400">
-                        · {userSchool.name}
-                      </span>
-                    )}
                   </span>
                   <LogoutButton />
                 </>

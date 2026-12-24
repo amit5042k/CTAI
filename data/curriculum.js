@@ -86,9 +86,9 @@ export const curriculum = [
           {
             id: "ex-2",
             title: "Decoding with shift = 3",
-            problem: "Decode the word EBP using shift 3.",
+            problem: "Decode the word VXQ. It was made with a shift of 3.",
             solution:
-              "Shift each letter three places backward: E → B, B → Y, P → M. The decoded word is BYM (which is not a real word — try other shifts when decoding!).",
+              "Shift each letter three places backward: V → S, X → U, Q → N. The decoded word is SUN. (If you get a word that makes no sense, the shift you tried is probably wrong.)",
           },
         ],
         exercises: [
@@ -236,7 +236,7 @@ export const curriculum = [
               "100 + 80 + 4",
               "100 + 8 + 4",
               "10 + 80 + 4",
-              "100 + 4 + 80",
+              "100 + 40 + 8",
             ],
             answerIndex: 0,
             explanation: "1 hundred (100) + 8 tens (80) + 4 ones (4) = 184.",
@@ -638,7 +638,7 @@ export const curriculum = [
             title: "Subtract with regrouping",
             problem: "Find 405 − 178.",
             solution:
-              "Borrow from the tens, then from the hundreds. 405 − 178 = 227.",
+              "There are 0 tens to borrow from, so first change 1 hundred into 10 tens, then 1 of those tens into 10 ones. Now 405 is 3 hundreds, 9 tens and 15 ones. Ones: 15 − 8 = 7. Tens: 9 − 7 = 2. Hundreds: 3 − 1 = 2. Answer: 227.",
           },
         ],
         exercises: [
@@ -1118,9 +1118,9 @@ export const curriculum = [
             id: "ex-2",
             title: "Cross them out",
             problem:
-              "Three friends are 9, 10 and 11 years old. Aru is not 11. Riya is older than Aru. Who is 10?",
+              "Aru, Riya and Tara are 9, 10 and 11 years old. Aru is not the youngest. Riya is older than Aru. Who is 10?",
             solution:
-              "Aru is 9 or 10. Riya is older than Aru. If Aru is 10, Riya is 11. The third friend is 9. So Aru is 10? Yes — Aru is 10, Riya is 11, the third is 9.",
+              "Aru is not the youngest, so Aru is 10 or 11. Riya is older than Aru, so Aru cannot be 11. That leaves Aru = 10 and Riya = 11, and Tara must be 9. Aru is 10.",
           },
         ],
         exercises: [
@@ -1128,11 +1128,11 @@ export const curriculum = [
             id: "q1",
             type: "mcq",
             prompt:
-              "I am a number between 1 and 20. I am odd and I am a multiple of 5. Which number am I?",
-            options: ["5", "10", "15", "20"],
+              "I am a number between 10 and 20. I am odd and I am a multiple of 5. Which number am I?",
+            options: ["10", "13", "15", "20"],
             answerIndex: 2,
             explanation:
-              "Multiples of 5 between 1 and 20: 5, 10, 15, 20. Odd ones: 5 and 15. The question allows either, but 15 is also between 1 and 20 — both 5 and 15 fit. Pick the larger one if asked between 10 and 20: 15.",
+              "The only multiple of 5 between 10 and 20 is 15, and it is odd.",
           },
           {
             id: "q2",
@@ -1328,10 +1328,11 @@ export const curriculum = [
           {
             id: "q1",
             type: "mcq",
-            prompt: "If you cut a chapati into 4 equal parts, each part is called:",
-            options: ["A half", "A whole", "A quarter", "A double"],
-            answerIndex: 2,
-            explanation: "One out of four equal parts is one-quarter (1/4).",
+            prompt:
+              "If you cut a chapati into 3 equal parts, each part is called:",
+            options: ["A half", "One-third", "A quarter", "A whole"],
+            answerIndex: 1,
+            explanation: "One out of three equal parts is one-third (1/3).",
           },
           {
             id: "q2",
@@ -1496,7 +1497,7 @@ export const curriculum = [
           lessonPlan: [
             { stage: "Anchor", minutes: 6, detail: "Pass around objects of 100 g, 500 g, 1 kg so students feel the differences." },
             { stage: "Measure", minutes: 14, detail: "Pairs weigh five items on a kitchen scale and record results." },
-            { stage: "Pour", minutes: 13, detail: "Two-jug pouring puzzle: how to leave exactly 1 litre in a 1.5 litre jug?" },
+            { stage: "Pour", minutes: 13, detail: "Two-jug pouring puzzle: with only a 1.5 litre jug and a 500 ml cup, how can you measure exactly 1 litre?" },
             { stage: "Convert", minutes: 7, detail: "Whole class practice: 2 kg + 500 g = ?, 1 l − 350 ml = ?" },
           ],
           ctSkills: ["Estimation", "Decomposition", "Algorithmic thinking"],
@@ -2071,7 +2072,7 @@ export const curriculum = [
           {
             id: "q1",
             type: "short",
-            prompt: "What is 1/5 + 2/5? (write as a fraction like 3/5)",
+            prompt: "What is 1/5 + 2/5? (write your answer like 1/2)",
             answer: "3/5",
             explanation: "1 + 2 = 3 over the same 5.",
           },
@@ -2413,7 +2414,7 @@ export const curriculum = [
             id: "q2",
             type: "mcq",
             prompt: "Which shape can tile a floor with no gaps?",
-            options: ["Circle", "Square", "Pentagon", "Heart"],
+            options: ["Circle", "Square", "Regular pentagon", "Heart"],
             answerIndex: 1,
             explanation: "Squares tile perfectly with no gaps.",
           },
@@ -3416,9 +3417,9 @@ export const curriculum = [
           {
             id: "q1",
             type: "short",
-            prompt: "What is 1/4 + 1/4? (write like 1/2)",
-            answer: "1/2",
-            explanation: "2/4 simplifies to 1/2.",
+            prompt: "What is 1/5 + 3/5? (write your answer like 1/2)",
+            answer: "4/5",
+            explanation: "Same denominator, so add the tops: 1 + 3 = 4.",
           },
           {
             id: "q2",
@@ -3773,7 +3774,7 @@ export const curriculum = [
             ],
             answerIndex: 2,
             explanation:
-              "The first three rows are raw data. The conclusion 'it rained more in July' summarises the data — that's information.",
+              "The other three options are raw data. 'It rained more in July than in June' is a conclusion drawn from data, so it is information.",
           },
           {
             id: "q2",
@@ -4353,7 +4354,7 @@ export const curriculum = [
             id: "q2",
             type: "mcq",
             prompt: "Which number is divisible by 9?",
-            options: ["123", "234", "345", "729"],
+            options: ["123", "235", "345", "729"],
             answerIndex: 3,
             explanation: "Sum 7+2+9 = 18, divisible by 9.",
           },
@@ -4476,8 +4477,7 @@ export const curriculum = [
           {
             id: "q1",
             type: "short",
-            prompt:
-              "What is 1/2 × 1/3? (write like 1/6)",
+            prompt: "What is 1/2 × 1/3? (write your answer like 3/4)",
             answer: "1/6",
             explanation: "(1 × 1) / (2 × 3) = 1/6.",
           },
@@ -4764,7 +4764,7 @@ export const curriculum = [
             id: "q1",
             type: "tf",
             prompt:
-              "True or False: An AI is fair if its training data represents all the people who will use it.",
+              "True or False: Training data that represents all the people who will use an AI helps to make it fair.",
             answer: true,
             explanation:
               "Representative data is one of the most important steps toward fairness.",
@@ -4823,7 +4823,7 @@ export const curriculum = [
             { stage: "Connect", minutes: 5, detail: "Why is √(−4) not a real number? Quick sneak peek." },
           ],
           ctSkills: ["Pattern recognition", "Generalisation", "Decomposition"],
-          misconceptions: ["Believing √16 = ±4 is not 4 alone (depends on context).", "Confusing 4² with 4 × 2."],
+          misconceptions: ["Writing √16 = ±4. The √ sign means the positive root, 4 (although x² = 16 has two solutions, 4 and −4).", "Confusing 4² with 4 × 2."],
           assessmentIdeas: ["√144 = ?", "Cube root of 27 = ?"],
           differentiation: ["Support: physical unit cubes.", "Stretch: estimate √50 between two integers."],
         },
@@ -5430,9 +5430,10 @@ export const curriculum = [
             id: "q3",
             type: "short",
             prompt:
-              "What do we call the data that an AI uses to learn? (one word)",
-            answer: "training",
-            explanation: "Data used to teach the model is called training data.",
+              "Finding the same kinds of shapes, sounds or words again and again in data is called ___ recognition. (one word)",
+            answer: "pattern",
+            explanation:
+              "Pattern recognition is one of the four things AI systems do.",
           },
         ],
       },
@@ -5580,8 +5581,8 @@ export const curriculum = [
             id: "q3",
             type: "short",
             prompt:
-              "What is the principle of keeping a person involved in important AI decisions called? (3 words)",
-            answer: "human in the loop",
+              "Keeping a person involved in important AI decisions is called 'human in the ___'. (one word)",
+            answer: "loop",
             explanation:
               "Human-in-the-loop means a person reviews or approves the AI's decision.",
           },
@@ -5596,10 +5597,13 @@ export function getClass(classLevel) {
 }
 
 export function listClasses() {
-  return curriculum.map(({ classLevel, title, pillars, description }) => ({
-    classLevel,
-    title,
-    pillars,
-    description,
-  }));
+  return curriculum.map(
+    ({ classLevel, title, pillars, description, units }) => ({
+      classLevel,
+      title,
+      pillars,
+      description,
+      unitCount: units.length,
+    }),
+  );
 }

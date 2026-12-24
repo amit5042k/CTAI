@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireAdmin } from "@/lib/adminGuard";
+import { accountKey, clearFailures } from "@/lib/rateLimit";
+import { isBlank } from "@/lib/validate";
 import {
   findUserById,
   updateUser,
@@ -17,7 +19,8 @@ function canTouchUser(actor, target) {
   return actor.schoolId && actor.schoolId === target.schoolId;
 }
 
-export async function PATCH(req, { params }) {
+export async function PATCH(req, props) {
+  const params = await props.params;
   const { user: admin, response } = await requireAdmin();
   if (response) return response;
   const target = findUserById(params.id);
@@ -28,7 +31,11 @@ export async function PATCH(req, { params }) {
 
   const body = await req.json();
   const patch = {};
-  if (body.name !== undefined) patch.name = String(body.name).trim();
+  if (body.name !== undefined) {
+    if (isBlank(body.name))
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    patch.name = String(body.name).trim();
+  }
   if (body.classLevel !== undefined) {
     const cl = body.classLevel === null ? null : Number(body.classLevel);
     if (cl !== null && (!Number.isInteger(cl) || cl < 3 || cl > 8)) {
@@ -87,10 +94,13 @@ export async function PATCH(req, { params }) {
   }
 
   const updated = updateUser(params.id, patch);
+  // Someone locked out by wrong passwords can use the new one right away.
+  if (patch.passwordHash) clearFailures(accountKey(target.email));
   return NextResponse.json({ user: publicUser(updated) });
 }
 
-export async function DELETE(_req, { params }) {
+export async function DELETE(_req, props) {
+  const params = await props.params;
   const { user: admin, response } = await requireAdmin();
   if (response) return response;
   const target = findUserById(params.id);

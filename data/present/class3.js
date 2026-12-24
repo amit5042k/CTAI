@@ -10,8 +10,8 @@ export default {
     exploreNote: "Ask a student to choose a key and a word; the class decodes it by shifting back.",
     keyWords: ["code", "cipher", "key", "encode", "decode", "secret"],
     checks: [
-      { q: "With key +1, what does DOG become?", options: ["EPH", "CNF", "DOH", "FQI"], answer: 0, explain: "D→E, O→P, G→H." },
-      { q: "A friend sends JHH with key +2. What was the word?", options: ["LJJ", "HFF", "GEE", "IGG"], answer: 1, explain: "Shift each letter back by 2: J→H, H→F." },
+      { q: "With key +1, what does BIG become?", options: ["CJH", "AHF", "CJG", "DKI"], answer: 0 },
+      { q: "A friend sends RGP with key +2. What was the word?", options: ["TIR", "PEN", "QFO", "PAN"], answer: 1 },
     ],
   },
   "c3-ct-2": {
@@ -20,7 +20,7 @@ export default {
     prompt: "Tap a toy shape. Count its faces, edges and corners.",
     keyWords: ["face", "edge", "corner", "cube", "cylinder", "cone", "sphere"],
     checks: [
-      { q: "How many faces does a dice (cube) have?", options: ["4", "6", "8", "12"], answer: 1 },
+      { q: "How many faces does a matchbox (cuboid) have?", options: ["4", "6", "8", "12"], answer: 1 },
       { q: "Which shape can roll AND stack?", options: ["Sphere", "Cube", "Cylinder", "Pyramid"], answer: 2, explain: "It has a curved face to roll and flat faces to stack." },
     ],
   },
@@ -51,8 +51,8 @@ export default {
     prompt: "Find the repeating unit. What comes next?",
     keyWords: ["side", "corner", "triangle", "pattern", "repeat"],
     checks: [
-      { q: "A shape has 5 sides. What is it called?", options: ["Hexagon", "Pentagon", "Square", "Octagon"], answer: 1 },
-      { q: "Circle, star, circle, star, circle, … what next?", options: ["Circle", "Star", "Square", "Triangle"], answer: 1 },
+      { q: "How many sides do two triangles have altogether?", options: ["3", "5", "6", "8"], answer: 2 },
+      { q: "Red, red, blue, red, red, blue, red, red, … what next?", options: ["Red", "Blue", "Green", "Yellow"], answer: 1 },
     ],
   },
   "c3-ct-6": {
@@ -93,7 +93,7 @@ export default {
     prompt: "Add 278 to 356 with blocks: when do 10 ones become 1 ten?",
     keyWords: ["estimate", "regroup", "carry", "borrow", "check"],
     checks: [
-      { q: "Best estimate for 498 + 203?", options: ["600", "700", "800", "900"], answer: 1 },
+      { q: "Best estimate for 304 + 589?", options: ["700", "800", "900", "1000"], answer: 2 },
       { q: "500 − 236 = ?", options: ["264", "274", "336", "364"], answer: 0 },
     ],
   },
@@ -114,7 +114,7 @@ export default {
     keyWords: ["heavier", "lighter", "balance", "litre", "kilogram", "capacity"],
     checks: [
       { q: "A balance tips down on the left. The left side is…", options: ["lighter", "heavier", "equal", "empty"], answer: 1 },
-      { q: "How many 250 ml glasses fill a 1 litre bottle?", options: ["2", "3", "4", "5"], answer: 2 },
+      { q: "How many 500 ml bottles fill a 2 litre jug?", options: ["2", "3", "4", "5"], answer: 2 },
     ],
   },
   "c3-ct-12": {

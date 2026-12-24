@@ -13,7 +13,8 @@ const RESERVED = new Set([
   "api",
 ]);
 
-export default async function SchoolLoginPage({ params }) {
+export default async function SchoolLoginPage(props) {
+  const params = await props.params;
   const code = decodeURIComponent(params.schoolCode || "");
   if (!code || RESERVED.has(code.toLowerCase())) return notFound();
   const school = findSchoolByCode(code);

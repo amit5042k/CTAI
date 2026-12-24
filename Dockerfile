@@ -1,11 +1,11 @@
-# Multi-stage Dockerfile for the CTAI portal.
-# Builds a Next.js app with native better-sqlite3 against Node 20 Alpine.
+# Dockerfile for the CTAI portal (Next.js + better-sqlite3).
 
 ############### build stage ###############
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
-# build deps for better-sqlite3 (native module)
-RUN apk add --no-cache python3 make g++ libc6-compat
+# better-sqlite3 is a native module. It normally downloads a ready-made
+# binary; these tools let it compile on machines that have none.
+RUN apk add --no-cache python3 make g++
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -13,35 +13,26 @@ RUN npm ci
 
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
-
-# Drop the bulky source PDFs from data/ — only data/curriculum.js is
-# needed at runtime. portal.db / store.json / logos are gitignored
-# and would not be present anyway, but be defensive.
-RUN find /app/data -maxdepth 1 -type f -name '*.pdf' -delete \
- && rm -f /app/data/store.json /app/data/store.json.migrated \
-          /app/data/portal.db /app/data/portal.db-* \
- && rm -rf /app/data/logos
+# The build opens a database and creates a sign-in key. Point it at a
+# throw-away folder so neither ends up inside the image.
+RUN CTAI_DATA_DIR=/tmp/build-data npm run build \
+ && npm prune --omit=dev \
+ && rm -rf .next/cache
 
 ############### runtime stage ###############
-FROM node:20-alpine AS runner
-
-# better-sqlite3 needs libstdc++ at runtime
-RUN apk add --no-cache libc6-compat \
- && addgroup -S app && adduser -S app -G app
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
-ENV HOSTNAME=0.0.0.0
 
-COPY --from=builder --chown=app:app /app ./
+COPY --from=builder --chown=node:node /app ./
 
-# data/ is the writable folder for SQLite + uploaded logos.
-# Mount this as a Docker volume so it survives container rebuilds.
+# Database and school logos. docker-compose.yml points CTAI_DATA_DIR at a
+# folder mounted from the host instead, so they survive rebuilds.
 VOLUME ["/app/data"]
 
-USER app
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+# Starts as root to sort out the data folder's owner, then drops root.
+CMD ["node", "docker-entrypoint.js"]

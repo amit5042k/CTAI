@@ -9,8 +9,8 @@ export default {
     exploreNote: "Contrast with square numbers (1, 4, 9, 16). Ask: what do two triangles side by side make?",
     keyWords: ["pattern", "square numbers", "triangular numbers", "rule", "term"],
     checks: [
-      { q: "1, 4, 9, 16, 25, … next?", options: ["30", "34", "36", "49"], answer: 2 },
-      { q: "1, 3, 6, 10, 15, … next?", options: ["20", "21", "25", "18"], answer: 1, explain: "Add 2, 3, 4, 5, then 6." },
+      { q: "1, 8, 27, … next? (1³, 2³, 3³, …)", options: ["36", "54", "64", "81"], answer: 2 },
+      { q: "4, 7, 12, 19, 28, … next?", options: ["37", "38", "39", "40"], answer: 2 },
     ],
   },
   "c6-ct-2": {
@@ -25,7 +25,7 @@ export default {
   },
   "c6-ct-3": {
     bigIdea: "Numbers hide surprising properties",
-    visual: { type: "machine", props: { inputs: [52, 73, 81, 30], steps: [{ op: "rev" }, { op: "+start" }, { op: "/", n: 11 }] } },
+    visual: { type: "machine", props: { min: 10, max: 99, inputs: [52, 73, 81, 30], steps: [{ op: "rev" }, { op: "+start" }, { op: "/", n: 11 }] } },
     prompt: "Reverse a 2-digit number and add. Why does 11 always divide it?",
     exploreNote: "A number 10a + b reversed is 10b + a; the sum is 11(a + b). Let students test their own numbers.",
     keyWords: ["place value", "digit", "reverse", "conjecture", "test"],
@@ -62,7 +62,7 @@ export default {
     exploreNote: "Try 9×1, 8×2, 7×3, 6×4, 5×5: same perimeter 20, areas 9 → 25.",
     keyWords: ["perimeter", "area", "square unit", "rectangle", "length", "breadth"],
     checks: [
-      { q: "Perimeter of a 7 cm × 3 cm rectangle?", options: ["10 cm", "20 cm", "21 cm", "21 cm²"], answer: 1 },
+      { q: "Perimeter of an 8 cm × 5 cm rectangle?", options: ["13 cm", "26 cm", "40 cm", "40 cm²"], answer: 1 },
       { q: "Area of a 5 m × 5 m square?", options: ["10 m²", "20 m²", "25 m²", "25 m"], answer: 2 },
     ],
   },
@@ -95,8 +95,8 @@ export default {
     prompt: "Complete the design using the mirror line.",
     keyWords: ["line symmetry", "rotational symmetry", "order", "reflection"],
     checks: [
-      { q: "A regular hexagon has how many lines of symmetry?", options: ["3", "4", "6", "12"], answer: 2 },
-      { q: "A rectangle (not square) has rotational symmetry of order…", options: ["1", "2", "4", "0"], answer: 1 },
+      { q: "How many lines of symmetry does a rhombus (not a square) have?", options: ["0", "1", "2", "4"], answer: 2 },
+      { q: "The letter N has rotational symmetry of order…", options: ["1", "2", "3", "4"], answer: 1 },
     ],
   },
   "c6-ct-10": {
@@ -123,8 +123,8 @@ export default {
     prompt: "AI or not AI? Decide, then flip the card.",
     keyWords: ["intelligence", "artificial intelligence", "learn", "predict", "everyday AI"],
     checks: [
-      { q: "Which is an example of AI?", options: ["A ceiling fan", "A spam filter that learns", "A pencil", "A wall clock"], answer: 1 },
-      { q: "AI systems mostly learn from…", options: ["magic", "data", "electricity alone", "paint"], answer: 1 },
+      { q: "Which is an example of AI?", options: ["A ceiling fan", "A keyboard that learns to predict your next word", "A pencil", "A wall clock"], answer: 1 },
+      { q: "A machine repeats the same fixed steps and never learns. It is…", options: ["AI", "ordinary automation", "a chatbot", "a data set"], answer: 1 },
     ],
   },
   "c6-ai-2": {
@@ -141,8 +141,8 @@ export default {
     prompt: "Raw data becomes information when we organise it.",
     keyWords: ["data", "information", "numbers", "text", "image", "audio", "video"],
     checks: [
-      { q: "A photo of a leaf is which type of data?", options: ["Text", "Image", "Audio", "Number"], answer: 1 },
-      { q: "“Average class mark is 72” is…", options: ["raw data", "information", "audio", "a video"], answer: 1 },
+      { q: "A voice note from your grandmother is which type of data?", options: ["Text", "Image", "Audio", "Number"], answer: 2 },
+      { q: "“Mango is our class's favourite fruit” is…", options: ["raw data", "information", "audio", "a video"], answer: 1 },
     ],
   },
   "c6-ai-3": {
@@ -152,7 +152,7 @@ export default {
     exploreNote: "Have students suggest a new question (e.g. ‘Is the ground wet?’) and add it to the tree.",
     keyWords: ["pattern", "decision", "decision tree", "yes/no question", "rule"],
     checks: [
-      { q: "Red, blue, red, blue, red, … next?", options: ["Red", "Blue", "Green", "Yellow"], answer: 1 },
+      { q: "Clap, clap, stamp, clap, clap, stamp, clap, … next?", options: ["Clap", "Stamp", "Jump", "Stop"], answer: 0 },
       { q: "In a decision tree, the end boxes show the…", options: ["question", "decision", "data", "error"], answer: 1 },
     ],
   },
@@ -169,8 +169,8 @@ export default {
     prompt: "Safe or unsafe? Flip each card and discuss.",
     keyWords: ["ethics", "digital footprint", "phishing", "password", "plagiarism"],
     checks: [
-      { q: "Which is the strongest password?", options: ["password", "riya2014", "Blue!Kite7Mango", "123456"], answer: 2 },
-      { q: "Searches and location recorded by apps are part of your…", options: ["active footprint", "passive footprint", "password", "homework"], answer: 1 },
+      { q: "Which of these should you never share online?", options: ["A book you liked", "Your password", "A drawing you made", "Your favourite colour"], answer: 1 },
+      { q: "Which one is an ACTIVE footprint?", options: ["Posting a comment", "A site counting your visits", "An app logging your location", "A shop recording what you looked at"], answer: 0 },
     ],
   },
 };

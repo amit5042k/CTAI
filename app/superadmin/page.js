@@ -30,7 +30,7 @@ export default async function SuperadminOverview() {
       </section>
 
       <section className="card">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">Schools</h2>
           <div className="flex gap-2">
             <Link href="/superadmin/schools" className="btn-outline">
@@ -53,37 +53,39 @@ export default async function SuperadminOverview() {
             .
           </p>
         ) : (
-          <table className="mt-3 w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-left text-slate-500">
-                <th className="py-2 pr-4">Name</th>
-                <th className="py-2 pr-4">Code</th>
-                <th className="py-2 pr-4">Admins</th>
-                <th className="py-2 pr-4">Teachers</th>
-                <th className="py-2">Students</th>
-              </tr>
-            </thead>
-            <tbody>
-              {schools.map((s) => {
-                const u = users.filter((x) => x.schoolId === s.id);
-                return (
-                  <tr key={s.id} className="border-b border-slate-100">
-                    <td className="py-2 pr-4 font-medium">{s.name}</td>
-                    <td className="py-2 pr-4 text-slate-500">{s.code}</td>
-                    <td className="py-2 pr-4">
-                      {u.filter((x) => x.role === "admin").length}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {u.filter((x) => x.role === "teacher").length}
-                    </td>
-                    <td className="py-2">
-                      {u.filter((x) => x.role === "student").length}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <th className="py-2 pr-4">Name</th>
+                  <th className="py-2 pr-4">Code</th>
+                  <th className="py-2 pr-4">Admins</th>
+                  <th className="py-2 pr-4">Teachers</th>
+                  <th className="py-2">Students</th>
+                </tr>
+              </thead>
+              <tbody>
+                {schools.map((s) => {
+                  const u = users.filter((x) => x.schoolId === s.id);
+                  return (
+                    <tr key={s.id} className="border-b border-slate-100">
+                      <td className="py-2 pr-4 font-medium">{s.name}</td>
+                      <td className="py-2 pr-4 text-slate-500">{s.code}</td>
+                      <td className="py-2 pr-4">
+                        {u.filter((x) => x.role === "admin").length}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {u.filter((x) => x.role === "teacher").length}
+                      </td>
+                      <td className="py-2">
+                        {u.filter((x) => x.role === "student").length}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

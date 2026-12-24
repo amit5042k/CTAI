@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, sin, cos } from "./kit";
 
 // ---------------------------------------------------------------- cipher
 const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -115,12 +115,12 @@ export function Chart({ data, mode = "bar", modes, unit = "", per = 1, title, in
         {data.map((d, i) => {
           const a0 = (acc / tot) * 2 * Math.PI; acc += d.value; const a1 = (acc / tot) * 2 * Math.PI;
           const r = sel === i ? 200 : 185, big = a1 - a0 > Math.PI ? 1 : 0;
-          const p = (a) => `${Math.sin(a) * r},${-Math.cos(a) * r}`;
+          const p = (a) => `${sin(a) * r},${-cos(a) * r}`;
           const mid = (a0 + a1) / 2;
           return (
             <g key={i} style={{ cursor: interactive ? "pointer" : "default" }} onClick={() => pick(i)}>
               <path d={`M0,0 L${p(a0)} A${r},${r} 0 ${big} 1 ${p(a1)} Z`} fill={PAL[i % PAL.length]} stroke="#fff" strokeWidth={4} />
-              <Txt x={Math.sin(mid) * 120} y={-Math.cos(mid) * 120} s={24} w={800} fill="#fff">{`${Math.round((d.value / tot) * 100)}%`}</Txt>
+              <Txt x={sin(mid) * 120} y={-cos(mid) * 120} s={24} w={800} fill="#fff">{`${Math.round((d.value / tot) * 100)}%`}</Txt>
               <rect x={260} y={-n * 26 + i * 52} width={30} height={30} rx={6} fill={PAL[i % PAL.length]} />
               <Txt x={305} y={-n * 26 + i * 52 + 15} a="start" s={26} w={700}>{`${d.label} (${d.value})`}</Txt>
             </g>
@@ -176,7 +176,7 @@ export function Flow({ steps, mode = "flow", interactive }) {
   const [sel, setSel] = useState(null);
   if (mode === "cycle") {
     const n = items.length, R = 250, cx = 650, cy = 320, bw = 320, bh = 96;
-    const pts = items.map((_, i) => { const a = (-90 + (360 / n) * i) * Math.PI / 180; return [cx + R * 1.85 * Math.cos(a), cy + R * Math.sin(a)]; });
+    const pts = items.map((_, i) => { const a = (-90 + (360 / n) * i) * Math.PI / 180; return [cx + R * 1.85 * cos(a), cy + R * sin(a)]; });
     // point where the line from p towards q leaves p's box
     const edge = (p, q) => {
       const dx = q[0] - p[0], dy = q[1] - p[1];
@@ -230,7 +230,8 @@ export function Flow({ steps, mode = "flow", interactive }) {
 // ---------------------------------------------------------------- cards (tap to flip)
 export function Cards({ cards, cols, interactive }) {
   const [flip, setFlip] = useState({});
-  const n = cards.length, cc = cols || (n <= 3 ? n : n === 4 ? 2 : 3), rr = Math.ceil(n / cc);
+  // Two columns where the cards share the slide with text, so long words fit.
+  const n = cards.length, cc = cols || (n <= 3 ? n : n === 4 || !interactive ? 2 : 3), rr = Math.ceil(n / cc);
   return (
     <Panel controls={interactive && <><Btn wide onClick={() => setFlip(Object.fromEntries(cards.map((_, i) => [i, true])))}>Show all</Btn><Btn wide onClick={() => setFlip({})}>Hide all</Btn></>}>
       <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: `repeat(${cc},1fr)`, gridTemplateRows: `repeat(${rr},1fr)`, gap: 18 }}>
@@ -307,7 +308,7 @@ export function Hub({ center, spokes, interactive }) {
     <Panel readout={sel != null ? `${spokes[sel].label}: ${spokes[sel].items.join(" · ")}` : interactive ? "Tap a branch to see examples" : null}>
       <Svg w={1300} h={600}>
         {spokes.map((s, i) => {
-          const a = (-90 + (360 / n) * i) * Math.PI / 180, x = cx + 470 * Math.cos(a), y = cy + 220 * Math.sin(a);
+          const a = (-90 + (360 / n) * i) * Math.PI / 180, x = cx + 470 * cos(a), y = cy + 220 * sin(a);
           return (
             <g key={i} style={{ cursor: interactive ? "pointer" : "default" }} onClick={() => interactive && setSel(i)}>
               <line x1={cx} y1={cy} x2={x} y2={y} stroke={PAL[i % PAL.length]} strokeWidth={6} />

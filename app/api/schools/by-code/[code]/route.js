@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { findSchoolByCode } from "@/lib/db";
 
-export async function GET(_req, { params }) {
+export async function GET(_req, props) {
+  const params = await props.params;
   const school = findSchoolByCode(params.code);
   if (!school)
     return NextResponse.json({ error: "School not found" }, { status: 404 });

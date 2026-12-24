@@ -26,6 +26,8 @@ export async function POST(req) {
   const { rows, dryRun = true, createSections = false } = body || {};
   if (!Array.isArray(rows) || rows.length === 0)
     return NextResponse.json({ error: "No rows to import" }, { status: 400 });
+  if (!rows.every((r) => r && typeof r === "object"))
+    return NextResponse.json({ error: "Invalid rows" }, { status: 400 });
 
   const limit = dryRun ? MAX_IMPORT_ROWS : IMPORT_BATCH;
   if (rows.length > limit)

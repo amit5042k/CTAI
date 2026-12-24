@@ -66,6 +66,13 @@ function toRecords(text) {
   return records;
 }
 
+// Names come from a sheet others may have filled in; a leading ' stops
+// Excel from running a "name" such as =HYPERLINK(...) as a formula.
+function safeText(v) {
+  const s = String(v ?? "");
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+
 function csvCell(v) {
   const s = String(v ?? "");
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -102,8 +109,8 @@ export default function BulkImport({ schoolCode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rows: recs, dryRun: true, createSections: create }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not check the file");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not check the file. Please try again.");
       setPreview(data.results);
     } catch (e) {
       setError(e.message);
@@ -144,13 +151,16 @@ export default function BulkImport({ schoolCode }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ rows: todo.slice(i, i + batch), dryRun: false, createSections }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Import stopped");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.results) throw new Error(data.error || "The server did not answer");
         all.push(...data.results);
         setProgress({ done: Math.min(i + batch, todo.length), total: todo.length });
       }
     } catch (e) {
-      setError(`${e.message}. ${all.filter((r) => r.created).length} students were added before it stopped; check the file and import the rest.`);
+      setError(
+        `The import stopped (${e.message}). ${all.filter((r) => r.created).length} students were added before that. ` +
+          "Choose the same file again to add the rest: students already added are skipped.",
+      );
     } finally {
       setBusy(false);
       setDone(all);
@@ -161,7 +171,7 @@ export default function BulkImport({ schoolCode }) {
   function downloadCredentials() {
     const created = done.filter((r) => r.created);
     const lines = ["name,class,section,sign-in email,password"];
-    for (const r of created) lines.push([r.name, r.classLevel, r.section || "", r.email, r.password].map(csvCell).join(","));
+    for (const r of created) lines.push([safeText(r.name), r.classLevel, safeText(r.section), r.email, r.password].map(csvCell).join(","));
     download(`student-sign-ins${schoolCode ? `-${schoolCode}` : ""}.csv`, lines.join("\n") + "\n");
   }
 

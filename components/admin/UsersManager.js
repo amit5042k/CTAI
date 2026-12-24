@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const blank = (classes) => ({
@@ -23,12 +23,13 @@ export default function UsersManager({
   const [students, setStudents] = useState(initialStudents);
   const [form, setForm] = useState(blank(classes));
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const sectionById = useMemo(
-    () => Object.fromEntries(sections.map((s) => [s.id, s])),
-    [sections],
-  );
+  // Pick up changes made elsewhere on the page (e.g. a CSV import), which
+  // arrive as new props after router.refresh().
+  useEffect(() => setTeachers(initialTeachers), [initialTeachers]);
+  useEffect(() => setStudents(initialStudents), [initialStudents]);
 
   const sectionsForClass = (cl) =>
     sections.filter((s) => s.classLevel === Number(cl));
@@ -36,6 +37,7 @@ export default function UsersManager({
   async function enroll(e) {
     e.preventDefault();
     setError("");
+    setNotice("");
     setSaving(true);
     try {
       const payload = {
@@ -60,7 +62,10 @@ export default function UsersManager({
       if (data.user.role === "teacher")
         setTeachers([...teachers, data.user]);
       else setStudents([...students, data.user]);
-      setForm(blank(classes));
+      setNotice(`${data.user.name} has been enrolled.`);
+      // Keep role, class and section: the next person is usually from the
+      // same class.
+      setForm({ ...form, name: "", email: "", password: "" });
       router.refresh();
     } catch (err) {
       setError(err.message);
@@ -70,6 +75,7 @@ export default function UsersManager({
   }
 
   async function patch(id, body, role) {
+    setNotice("");
     const res = await fetch(`/api/admin/users/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -84,6 +90,7 @@ export default function UsersManager({
     if (role === "teacher")
       setTeachers(teachers.map((t) => (t.id === id ? user : t)));
     else setStudents(students.map((s) => (s.id === id ? user : s)));
+    if (body.password) alert(`New password set for ${user.name}.`);
     router.refresh();
   }
 
@@ -91,7 +98,11 @@ export default function UsersManager({
     if (!confirm("Delete this user? Their progress will also be removed."))
       return;
     const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
-    if (!res.ok) return;
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Could not delete this user");
+      return;
+    }
     if (role === "teacher") setTeachers(teachers.filter((t) => t.id !== id));
     else setStudents(students.filter((s) => s.id !== id));
     router.refresh();
@@ -189,6 +200,14 @@ export default function UsersManager({
         {error && (
           <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
+          </p>
+        )}
+        {notice && (
+          <p
+            className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+            role="status"
+          >
+            {notice}
           </p>
         )}
         <div className="mt-4">

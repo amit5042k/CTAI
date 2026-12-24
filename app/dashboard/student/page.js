@@ -1,21 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { requirePageRole } from "@/lib/pageGuard";
 import {
   getProgressForUser,
   findSectionById,
   findSchoolById,
+  listUnlocks,
 } from "@/lib/db";
 import { getClass } from "@/data/curriculum";
+import StatusBadge from "@/components/StatusBadge";
 
 export default async function StudentDashboard() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (user.role !== "student") {
-    if (user.role === "superadmin") redirect("/superadmin");
-    if (user.role === "admin") redirect("/admin");
-    redirect("/dashboard/teacher");
-  }
+  const user = await requirePageRole("student");
 
   const cls = getClass(user.classLevel);
   const section = user.sectionId ? findSectionById(user.sectionId) : null;
@@ -23,6 +18,9 @@ export default async function StudentDashboard() {
   const progress = getProgressForUser(user.id);
   const progressMap = Object.fromEntries(
     progress.map((p) => [p.unitId, p.status]),
+  );
+  const unlocked = new Set(
+    section ? listUnlocks({ sectionId: section.id }).map((u) => u.unitId) : [],
   );
   const totalUnits = cls?.units.length ?? 0;
   const completed = cls
@@ -48,8 +46,15 @@ export default async function StudentDashboard() {
         )}
       </header>
 
+      {!section && (
+        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          You have not been placed in a section yet, so chapters are still
+          locked. Ask your school admin.
+        </div>
+      )}
+
       <section className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Units in this class" value={totalUnits} />
+        <Stat label="Chapters in this class" value={totalUnits} />
         <Stat label="In progress" value={inProgress} />
         <Stat label="Completed" value={completed} suffix={` / ${totalUnits}`} />
       </section>
@@ -74,26 +79,40 @@ export default async function StudentDashboard() {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold">Units</h2>
+        <h2 className="text-lg font-semibold">Chapters</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {cls?.units.map((u, i) => {
-            const status = progressMap[u.id] || "not_started";
-            return (
-              <Link
-                key={u.id}
-                href={`/curriculum/${user.classLevel}#${u.id}`}
-                className="card hover:shadow-md"
-              >
-                <div className="flex items-center justify-between">
+          {cls?.units.map((u) => {
+            const open = unlocked.has(u.id);
+            const card = (
+              <>
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-brand-700">
-                    Unit {i + 1}
+                    {u.stream === "AI"
+                      ? "Artificial Intelligence"
+                      : "Computational Thinking"}
                   </span>
-                  <span className="text-xs text-slate-500">
-                    {status.replace("_", " ")}
-                  </span>
+                  {open ? (
+                    <StatusBadge status={progressMap[u.id]} />
+                  ) : (
+                    <span className="text-xs text-amber-800">🔒 Locked</span>
+                  )}
                 </div>
                 <h3 className="mt-1 font-semibold">{u.name}</h3>
+              </>
+            );
+            return open ? (
+              <Link
+                key={u.id}
+                href={`/curriculum/${user.classLevel}/${u.id}`}
+                prefetch={false}
+                className="card hover:shadow-md"
+              >
+                {card}
               </Link>
+            ) : (
+              <div key={u.id} className="card opacity-70">
+                {card}
+              </div>
             );
           })}
         </div>

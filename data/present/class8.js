@@ -9,7 +9,7 @@ export default {
     exploreNote: "Compare with the square: 1, 4, 9, 16 vs 1, 8, 27, 64. Ask which numbers are both (1, 64).",
     keyWords: ["square", "square root", "cube", "cube root", "perfect square"],
     checks: [
-      { q: "√144 = ?", options: ["11", "12", "14", "72"], answer: 1 },
+      { q: "√225 = ?", options: ["13", "14", "15", "25"], answer: 2 },
       { q: "Which is a perfect cube?", options: ["36", "49", "125", "200"], answer: 2 },
     ],
   },
@@ -19,7 +19,7 @@ export default {
     prompt: "Double, double, double… how fast does 2ⁿ grow?",
     keyWords: ["base", "exponent", "power", "standard form", "laws of exponents"],
     checks: [
-      { q: "2³ × 2⁴ = ?", options: ["2⁷", "2¹²", "4⁷", "2¹"], answer: 0 },
+      { q: "3² × 3⁵ = ?", options: ["3⁷", "3¹⁰", "9⁷", "3³"], answer: 0 },
       { q: "3,40,000 in standard form is…", options: ["34 × 10⁴", "3.4 × 10⁵", "3.4 × 10⁴", "0.34 × 10⁶"], answer: 1 },
     ],
   },
@@ -32,7 +32,7 @@ export default {
     keyWords: ["number system", "place value", "zero", "Roman numerals", "binary"],
     checks: [
       { q: "XLIV = ?", options: ["46", "44", "64", "54"], answer: 1 },
-      { q: "Binary 1010 = ?", options: ["10", "5", "12", "1010"], answer: 0 },
+      { q: "Binary 111 = ?", options: ["3", "6", "7", "111"], answer: 2 },
     ],
   },
   "c8-ct-4": {
@@ -52,8 +52,8 @@ export default {
     exploreNote: "With n: (2n + 10) ÷ 2 − n = n + 5 − n = 5. One counter-example can break a conjecture; many examples never prove it.",
     keyWords: ["conjecture", "test", "counter-example", "prime", "proof"],
     checks: [
-      { q: "Conjecture: ‘all odd numbers are prime’. A counter-example is…", options: ["3", "7", "9", "13"], answer: 2 },
-      { q: "The sum of two odd numbers is always…", options: ["odd", "even", "prime", "a square"], answer: 1 },
+      { q: "Conjecture: ‘all even numbers are multiples of 4’. A counter-example is…", options: ["4", "8", "10", "12"], answer: 2 },
+      { q: "The product of two odd numbers is always…", options: ["odd", "even", "prime", "a square"], answer: 0 },
     ],
   },
   "c8-ct-6": {
@@ -64,7 +64,7 @@ export default {
     keyWords: ["distributive property", "expand", "area model", "factorise"],
     checks: [
       { q: "6 × 98 = 6 × 100 − 6 × 2 = ?", options: ["588", "598", "608", "612"], answer: 0 },
-      { q: "Expand 3(x + 4)", options: ["3x + 4", "3x + 12", "x + 12", "7x"], answer: 1 },
+      { q: "Expand 2(5 + y)", options: ["10 + y", "10 + 2y", "7 + 2y", "10y"], answer: 1 },
     ],
   },
   "c8-ct-7": {
@@ -92,7 +92,7 @@ export default {
     keyWords: ["problem scoping", "data acquisition", "exploration", "modelling", "evaluation", "deployment"],
     checks: [
       { q: "Testing a trained model on new data happens in…", options: ["problem scoping", "evaluation", "data acquisition", "deployment"], answer: 1 },
-      { q: "The very first stage is…", options: ["modelling", "deployment", "problem scoping", "evaluation"], answer: 2 },
+      { q: "Choosing and training the model happens in…", options: ["problem scoping", "modelling", "deployment", "data exploration"], answer: 1 },
     ],
   },
   "c8-ai-2": {
@@ -135,7 +135,7 @@ export default {
     keyWords: ["fairness", "transparency", "privacy", "accountability", "safety"],
     checks: [
       { q: "An app collects your contacts without asking. Which principle is broken?", options: ["Privacy", "Speed", "Colour", "Size"], answer: 0 },
-      { q: "Being able to explain why an AI rejected a form is…", options: ["transparency", "bias", "encryption", "deployment"], answer: 0 },
+      { q: "A doctor checks the AI's advice before treating a patient. This is…", options: ["bias", "human in the loop", "encryption", "overfitting"], answer: 1 },
     ],
   },
 };

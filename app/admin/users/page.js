@@ -30,9 +30,6 @@ export default async function AdminUsersPage() {
       </header>
       {school && <BulkImport schoolCode={school.code} />}
       <UsersManager
-        // Remount when the lists change (e.g. after a CSV import), since the
-        // manager keeps its own copy of the lists in state.
-        key={`${teachers.length}-${students.length}-${sections.length}`}
         initialTeachers={teachers}
         initialStudents={students}
         sections={sections}

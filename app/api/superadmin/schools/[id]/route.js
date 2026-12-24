@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { requireSuperadmin } from "@/lib/adminGuard";
 import { findSchoolById, updateSchool, deleteSchool } from "@/lib/db";
 
-export async function PATCH(req, { params }) {
+export async function PATCH(req, props) {
+  const params = await props.params;
   const { response } = await requireSuperadmin();
   if (response) return response;
   if (!findSchoolById(params.id))
@@ -14,7 +15,8 @@ export async function PATCH(req, { params }) {
   return NextResponse.json({ school: result.school });
 }
 
-export async function DELETE(_req, { params }) {
+export async function DELETE(_req, props) {
+  const params = await props.params;
   const { response } = await requireSuperadmin();
   if (response) return response;
   const ok = deleteSchool(params.id);

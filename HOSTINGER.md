@@ -63,45 +63,40 @@ In hPanel: **Advanced → Node.js**.
 If you haven't already:
 
 1. **Create application**.
-2. **Node.js version**: 20.x (recommended).
+2. **Node.js version**: 20.x or newer. (If you change the version later,
+   run step 7 again.)
 3. **Application mode**: Production.
 4. **Application root**: where Git deploys land — typically
    `domains/<your-domain>/public_html` or a subfolder like
    `domains/<your-domain>/ctai`.
 5. **Application URL**: your domain.
-6. **Application startup file**: `node_modules/next/dist/bin/next` is
-   not reliable in Hostinger; create a tiny `server.js` instead — see
-   step 5 below.
+6. **Application startup file**: `server.js` (it is already in the repo).
 
 Click **Create**.
 
 ---
 
-## 4. Set the two environment variables
+## 4. Set the environment variables
 
 Still on the Node.js app page in hPanel, scroll to **Environment
 variables** and add:
 
 | Variable | Value |
 |----------|-------|
-| `JWT_SECRET` | A long random hex string — generate with `openssl rand -hex 32` on your laptop |
-| `CTAI_DATA_DIR` | The absolute path you printed in step 2, e.g. `/home/u123456789/ctai-data` |
+| `CTAI_DATA_DIR` | **Required.** The absolute path you printed in step 2, e.g. `/home/u123456789/ctai-data` |
 | `NODE_ENV` | `production` |
+| `JWT_SECRET` | Optional. A long random hex string (`openssl rand -hex 32` on your laptop). Left out, the app makes its own key and keeps it in the data folder |
 
 Click **Save**. Hostinger restarts the app for you.
 
 ---
 
-## 5. Add a startup file the app can use
+## 5. Check the startup file
 
-Hostinger's Node.js app launcher needs a single startup file. The repo
-already contains `server.js` for this: it runs Next.js inside the same
-process, so a restart from hPanel cleanly stops the old server.
-
-In hPanel set **Application startup file** = `server.js`.
-
-> If you're already using a different startup approach that works,
-> skip this step.
+Hostinger's launcher needs a single startup file. In hPanel make sure
+**Application startup file** = `server.js`. It is already in the repo: it
+runs the site inside one process, so a restart from hPanel cleanly stops
+the old one.
 
 ---
 
@@ -175,12 +170,18 @@ After confirming step 8:
 
 ## Updating to a new version
 
-Just push to GitHub — Hostinger redeploys automatically. If
-auto-deploy is off, click **Deploy** in hPanel's **Git** page, then
-**Restart** in **Node.js**.
+A push to GitHub only copies the new code to the server. The site you see
+is *built* from that code, so after every deploy:
 
-After upgrading dependencies (rare), click **Run NPM Install** then
-**Run NPM Script → build** then **Restart**.
+1. hPanel → Node.js → **Run NPM Install**
+2. **Run NPM Script** → `build`
+3. **Restart**
+
+(If your plan shows a **Deployments** page that installs and builds by
+itself after each push, just wait for it to say it has finished.)
+
+Until the build is done, visitors see "The portal is being updated"
+instead of an error. Accounts and progress are not touched.
 
 ---
 
@@ -188,8 +189,11 @@ After upgrading dependencies (rare), click **Run NPM Install** then
 
 Back up `~/ctai-data/`. That single folder contains:
 
-- `portal.db` — every account, school, section, progress, attempt.
+- `portal.db` (and `portal.db-wal`, `portal.db-shm` while the site runs) —
+  every account, school, section, progress, attempt. Copy them together.
 - `logos/` — uploaded school logos.
+- `.jwt-secret` — the sign-in key, if you did not set `JWT_SECRET`. Without
+  it everyone simply has to sign in again.
 
 Hostinger's **Backups** in hPanel can include your home directory; or
 SSH in periodically and `tar -czf ctai-data-$(date +%F).tar.gz
@@ -203,9 +207,9 @@ SSH in periodically and `tar -czf ctai-data-$(date +%F).tar.gz
 |---------|--------------|-----|
 | Accounts vanish after every git push | `CTAI_DATA_DIR` not set, so DB is being written into the deploy folder | Set the env var to `/home/<user>/ctai-data`, restart. Verify with `npm run db-status`. |
 | `npm install` fails on `better-sqlite3` | Build tools missing on shared plan | Hostinger normally bundles prebuilt binaries; if it still fails, switch Node version to 20.x and retry. As a last resort: contact support to enable build tools, or move to their VPS plan. |
-| 503 / app keeps restarting | `JWT_SECRET` env var missing | Set it in hPanel → Node.js → Environment variables. |
-| `next start` not found | App root or startup file misconfigured | Use the `server.js` from step 5 and set it as the startup file. |
-| Build runs but the page is 404 | Auto-deploy didn't finish; `.next` missing | hPanel → Node.js → **Run NPM Script → build**, then Restart. |
+| "The portal is being updated" does not go away | The new code has not been built | hPanel → Node.js → **Run NPM Install**, then **Run NPM Script → build**. If the build fails, its message says why. |
+| Plain 503 page from Hostinger | The app is not running | Check the startup file is `server.js`, click **Restart**, then read the app's log in hPanel. |
+| Forgot the superadmin password, or lost the phone with the authenticator app | — | SSH in, go to the app folder and run `CTAI_DATA_DIR=~/ctai-data npm run create-admin -- --email <your email> --password <new password> --reset-2fa` |
 | `EACCES` writing to `/home/<user>/ctai-data` | Folder owned by wrong user | `chown -R $USER:$USER ~/ctai-data`. |
 
 ---

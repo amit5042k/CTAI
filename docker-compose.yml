@@ -9,9 +9,10 @@ services:
       # want exposed on the NAS. The right side must stay 3000.
       - "3000:3000"
     environment:
-      # MUST be set to a long random string. Generate with:
-      #   openssl rand -hex 32
-      JWT_SECRET: ${JWT_SECRET:-change-me-please-use-a-long-random-string}
+      # Key that signs sign-in cookies. Set it in .env to a long random
+      # string (openssl rand -hex 32). Left empty, the app makes its own key
+      # once and keeps it in the data folder.
+      JWT_SECRET: ${JWT_SECRET:-}
       NODE_ENV: production
       PORT: "3000"
       # The app reads this and writes portal.db + logos here.

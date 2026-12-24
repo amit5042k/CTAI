@@ -10,7 +10,7 @@ export default function CurriculumIndex() {
       <header>
         <h1 className="text-3xl font-bold text-slate-900">CTAI Curriculum</h1>
         <p className="mt-2 text-slate-600">
-          Pick a class to view its units, learning outcomes and activities.
+          Pick a class to view its chapters, learning outcomes and activities.
         </p>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

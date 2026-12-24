@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp, group } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp, group, sin, cos } from "./kit";
 
 // ---------------------------------------------------------------- blocks
 // Base-ten blocks: hundreds flats, tens rods, ones cubes (0–999).
@@ -69,7 +69,6 @@ export function PlaceChart({ labels, digits: d0, point, system = "indian", inter
   const intStr = digits.slice(0, intLen).join("");
   const decStr = digits.slice(intLen).join("");
   const shown = group(intStr, system) + (decStr ? `.${decStr}` : "");
-  const pv = (k) => (k < intLen ? 10 ** (intLen - 1 - k) : 1 / 10 ** (k - intLen + 1));
   const fmtPv = (k) => (k < intLen ? group(String(10 ** (intLen - 1 - k)), system) : `1/${10 ** (k - intLen + 1)}`);
   const expanded = digits.map((dg, k) => (dg ? `${dg}×${fmtPv(k)}` : null)).filter(Boolean).join(" + ");
   const cw = Math.min(170, 1400 / n);
@@ -110,7 +109,7 @@ function Token({ t, x, y, s }) {
     case "star": {
       const pts = Array.from({ length: 10 }, (_, k) => {
         const rr = k % 2 ? r * 0.45 : r, a = (-90 + k * 36) * Math.PI / 180;
-        return `${x + rr * Math.cos(a)},${y + rr * Math.sin(a)}`;
+        return `${x + rr * cos(a)},${y + rr * sin(a)}`;
       }).join(" ");
       return <polygon points={pts} fill={color} />;
     }
@@ -238,7 +237,7 @@ const OPS = {
 const OPLABEL = { "+": (n) => `+ ${n}`, "-": (n) => `− ${n}`, "*": (n) => `× ${n}`, "/": (n) => `÷ ${n}`, sq: () => "square it",
   rev: () => "reverse digits", digitsum: () => "add digits", "-start": () => "− start no.", "+start": () => "+ start no." };
 
-export function Machine({ steps, input = 7, inputs, interactive }) {
+export function Machine({ steps, input = 7, inputs, min = -Infinity, max = Infinity, interactive }) {
   const list = inputs || [input];
   const [idx, setIdx] = useState(0);
   const [custom, setCustom] = useState(null);
@@ -253,8 +252,8 @@ export function Machine({ steps, input = 7, inputs, interactive }) {
       controls={interactive && (
         <>
           <Btn onClick={() => { setCustom(null); setIdx((i) => (i + 1) % list.length); }} wide>Next number</Btn>
-          <Btn onClick={() => setCustom((c) => (c ?? start) + 1)}>+1</Btn>
-          <Btn onClick={() => setCustom((c) => (c ?? start) - 1)}>−1</Btn>
+          <Btn onClick={() => setCustom((c) => Math.min(max, (c ?? start) + 1))}>+1</Btn>
+          <Btn onClick={() => setCustom((c) => Math.max(min, (c ?? start) - 1))}>−1</Btn>
           <Btn onClick={() => setCustom(Math.floor(Math.random() * 90) + 10)} wide>Random</Btn>
         </>
       )}>
@@ -282,6 +281,12 @@ export function Machine({ steps, input = 7, inputs, interactive }) {
 // Big lines of working, revealed one at a time.
 export function Worksteps({ lines, notes = [], interactive }) {
   const [k, setK] = useState(interactive ? 1 : lines.length);
+  // Largest text that keeps every line on one row. The explore slide is
+  // about twice as wide as the space beside the text on other slides.
+  const room = interactive ? 1440 : 670;
+  const em = (t) => [...t].reduce((sum, ch) => sum + (ch === " " ? 0.28 : 0.64), 0);
+  const size = Math.min(56, 300 / lines.length + 18,
+    ...lines.map((l, i) => (room - (notes[i] ? 28 + em(notes[i]) * 22 : 0)) / em(l)));
   return (
     <Panel
       controls={interactive && (
@@ -290,7 +295,7 @@ export function Worksteps({ lines, notes = [], interactive }) {
       )}>
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
         {lines.slice(0, k).map((l, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 28, fontSize: Math.min(56, 300 / lines.length + 18),
+          <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 28, fontSize: size, whiteSpace: "nowrap",
             fontWeight: 800, color: i === k - 1 ? C.blue : C.ink, fontVariantNumeric: "tabular-nums" }}>
             <span>{l}</span>
             {notes[i] && <span style={{ fontSize: 24, fontWeight: 600, color: C.muted }}>{notes[i]}</span>}
@@ -397,9 +402,10 @@ export function Powers({ mode = "square", n = 3, base = 2, interactive }) {
     );
   }
   if (mode === "cube") {
-    const s = Math.min(46, 260 / k), cubes = [];
-    for (let z = 0; z < k; z++) for (let y = k - 1; y >= 0; y--) for (let x = 0; x < k; x++) {
-      const ox = 200 + (x - y) * s * 0.87, oy = 320 - z * s + (x + y) * s * 0.5 - k * s * 0.5;
+    const s = Math.min(46, 200 / k), cubes = []; // keeps a 6-cube inside the picture
+    // Back to front, so nearer cubes cover the ones behind them.
+    for (let z = 0; z < k; z++) for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) {
+      const ox = 200 + (x - y) * s * 0.87, oy = 210 - z * s + (x + y) * s * 0.5;
       cubes.push(
         <g key={`${x}${y}${z}`}>
           <polygon points={`${ox},${oy} ${ox + s * 0.87},${oy - s * 0.5} ${ox},${oy - s} ${ox - s * 0.87},${oy - s * 0.5}`} fill={C.blueSoft} stroke={C.blue} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const blank = (schools) => ({
@@ -16,11 +16,6 @@ export default function AdminsManager({ initialAdmins, schools }) {
   const [form, setForm] = useState(blank(schools));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const schoolById = useMemo(
-    () => Object.fromEntries(schools.map((s) => [s.id, s])),
-    [schools],
-  );
 
   async function create(e) {
     e.preventDefault();
@@ -57,6 +52,7 @@ export default function AdminsManager({ initialAdmins, schools }) {
     }
     const { user } = await res.json();
     setAdmins(admins.map((a) => (a.id === id ? user : a)));
+    if (body.password) alert(`New password set for ${user.name}.`);
     router.refresh();
   }
 
@@ -65,7 +61,11 @@ export default function AdminsManager({ initialAdmins, schools }) {
     const res = await fetch(`/api/superadmin/admins/${id}`, {
       method: "DELETE",
     });
-    if (!res.ok) return;
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Could not delete this admin");
+      return;
+    }
     setAdmins(admins.filter((a) => a.id !== id));
     router.refresh();
   }
@@ -167,7 +167,6 @@ export default function AdminsManager({ initialAdmins, schools }) {
                     key={a.id}
                     admin={a}
                     schools={schools}
-                    schoolName={schoolById[a.schoolId]?.name || "—"}
                     onChangeSchool={(sid) => patch(a.id, { schoolId: sid })}
                     onResetPassword={(pwd) => patch(a.id, { password: pwd })}
                     onDelete={() => remove(a.id)}
@@ -185,7 +184,6 @@ export default function AdminsManager({ initialAdmins, schools }) {
 function AdminRow({
   admin,
   schools,
-  schoolName,
   onChangeSchool,
   onResetPassword,
   onDelete,
@@ -201,6 +199,11 @@ function AdminRow({
           value={admin.schoolId || ""}
           onChange={(e) => onChangeSchool(e.target.value)}
         >
+          {!admin.schoolId && (
+            <option value="" disabled>
+              — choose a school —
+            </option>
+          )}
           {schools.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}

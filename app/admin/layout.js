@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }) {
     redirect(user.role === "teacher" ? "/dashboard/teacher" : "/dashboard/student");
   }
   return (
-    <div className="grid gap-8 md:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
       <aside className="card h-fit md:sticky md:top-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Admin

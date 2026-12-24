@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { requirePageRole } from "@/lib/pageGuard";
 import {
   listUsers,
   getAllProgress,
@@ -12,14 +11,7 @@ import { curriculum } from "@/data/curriculum";
 import UnlockRow from "@/components/UnlockRow";
 
 export default async function TeacherDashboard() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  if (user.role !== "teacher") {
-    if (user.role === "superadmin") redirect("/superadmin");
-    if (user.role === "admin") redirect("/admin");
-    redirect("/dashboard/student");
-  }
-
+  const user = await requirePageRole("teacher");
   const schoolId = user.schoolId;
   const school = schoolId ? findSchoolById(schoolId) : null;
   const filter = schoolId ? { schoolId } : {};
@@ -39,9 +31,8 @@ export default async function TeacherDashboard() {
   const allStudents = listUsers({ ...filter, role: "student" });
   const students = allStudents.filter((s) => mySectionIds.has(s.sectionId));
 
-  const allProgress = getAllProgress();
   const studentIds = new Set(students.map((s) => s.id));
-  const progress = allProgress.filter((p) => studentIds.has(p.userId));
+  const progress = getAllProgress().filter((p) => studentIds.has(p.userId));
   const sectionById = Object.fromEntries(allSections.map((s) => [s.id, s]));
 
   const byClass = curriculum
@@ -51,6 +42,9 @@ export default async function TeacherDashboard() {
         (s) => s.classLevel === cls.classLevel,
       );
       const totalUnits = cls.units.length;
+      // Chapters of this class only: a student who moved up still has last
+      // year's progress on record.
+      const unitIds = new Set(cls.units.map((u) => u.id));
       const sectionsForClass = mySections
         .filter((s) => s.classLevel === cls.classLevel)
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -61,7 +55,9 @@ export default async function TeacherDashboard() {
         totalUnits,
         sections: sectionsForClass,
         students: classStudents.map((s) => {
-          const items = progress.filter((p) => p.userId === s.id);
+          const items = progress.filter(
+            (p) => p.userId === s.id && unitIds.has(p.unitId),
+          );
           const completed = items.filter(
             (p) => p.status === "completed",
           ).length;
@@ -80,7 +76,9 @@ export default async function TeacherDashboard() {
     });
 
   const totalStudents = students.length;
-  const completedAll = progress.filter((p) => p.status === "completed").length;
+  const completedAll = byClass
+    .flatMap((c) => c.students)
+    .reduce((sum, s) => sum + s.completed, 0);
   const allUnlocks = listUnlocks();
   const unlockedBySection = mySections.reduce((acc, s) => {
     acc[s.id] = new Set(
@@ -118,7 +116,7 @@ export default async function TeacherDashboard() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         <Stat label="Your students" value={totalStudents} />
-        <Stat label="Units completed" value={completedAll} />
+        <Stat label="Chapters completed" value={completedAll} />
         <Stat label="Classes" value={byClass.length} />
       </section>
 
@@ -132,7 +130,7 @@ export default async function TeacherDashboard() {
               href={`/curriculum/${c.classLevel}`}
               className="text-sm text-brand-700 hover:underline"
             >
-              View units →
+              View chapters →
             </Link>
           </div>
 
@@ -143,7 +141,7 @@ export default async function TeacherDashboard() {
             </p>
           )}
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
             {c.sections.map((sec) => {
               const unlocked = unlockedBySection[sec.id] || new Set();
               return (
@@ -164,7 +162,8 @@ export default async function TeacherDashboard() {
                         key={u.id}
                         sectionId={sec.id}
                         classLevel={c.classLevel}
-                        unit={u}
+                        unitId={u.id}
+                        unitName={u.name}
                         initiallyUnlocked={unlocked.has(u.id)}
                       />
                     ))}
@@ -201,6 +200,7 @@ export default async function TeacherDashboard() {
                         <td className="py-2 pr-4 font-medium">
                           <Link
                             href={`/dashboard/teacher/student/${s.id}`}
+                            prefetch={false}
                             className="text-brand-700 hover:underline"
                           >
                             {s.name}

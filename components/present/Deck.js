@@ -112,12 +112,16 @@ export default function Deck({ meta, slides }) {
             <SlideBody s={s} meta={meta} idx={i}
               revealed={!!revealed[i]} reveal={() => setRevealed((r) => ({ ...r, [i]: true }))}
               picked={picked[i]} pick={(k) => setPicked((p) => ({ ...p, [i]: k }))} />
-            <div style={{ position: "absolute", left: 56, bottom: 22, fontSize: 20, color: C.muted }}>
-              Class {meta.classLevel} · {meta.unitName}
-            </div>
-            <div style={{ position: "absolute", right: 56, bottom: 22, fontSize: 20, color: C.muted }}>
-              {i + 1} / {n}
-            </div>
+            {s.kind !== "title" && (
+              <>
+                <div style={{ position: "absolute", left: 56, bottom: 22, fontSize: 20, color: C.muted }}>
+                  Class {meta.classLevel} · {meta.unitName}
+                </div>
+                <div style={{ position: "absolute", right: 56, bottom: 22, fontSize: 20, color: C.muted }}>
+                  {i + 1} / {n}
+                </div>
+              </>
+            )}
             <canvas ref={canvasRef} width={W} height={H}
               onPointerDown={penDown} onPointerMove={penMove} onPointerUp={penUp} onPointerCancel={penUp}
               style={{ position: "absolute", inset: 0, pointerEvents: pen ? "auto" : "none",

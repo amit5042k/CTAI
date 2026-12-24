@@ -92,14 +92,19 @@ export function Arrow({ x1, y1, x2, y2, color = C.muted, width = 5, pad = 0, hea
   );
 }
 
+// Rounded, because the server and the browser can differ in the last decimal
+// place and React then reports the drawing as mismatched.
+export const sin = (a) => Math.round(Math.sin(a) * 1e6) / 1e6;
+export const cos = (a) => Math.round(Math.cos(a) * 1e6) / 1e6;
+
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
-export const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)];
+export const polar = (cx, cy, r, deg) => [cx + r * cos((deg * Math.PI) / 180), cy - r * sin((deg * Math.PI) / 180)];
 
 export function regularPolygon(cx, cy, r, n, rot = -90) {
   return Array.from({ length: n }, (_, k) => {
     const a = ((rot + (360 / n) * k) * Math.PI) / 180;
-    return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
+    return `${cx + r * cos(a)},${cy + r * sin(a)}`;
   }).join(" ");
 }
 

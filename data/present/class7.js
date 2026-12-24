@@ -8,8 +8,8 @@ export default {
     prompt: "Same digits — where do the commas go in the international system?",
     keyWords: ["lakh", "crore", "million", "place value", "comma"],
     checks: [
-      { q: "1 crore = ? lakh", options: ["10", "100", "1000", "10,000"], answer: 1 },
-      { q: "1 million = ? lakh", options: ["1", "10", "100", "1000"], answer: 1 },
+      { q: "How many zeros are there in 10 lakhs?", options: ["5", "6", "7", "8"], answer: 1 },
+      { q: "5 million = ? lakhs", options: ["5", "50", "500", "5000"], answer: 1 },
     ],
   },
   "c7-ct-2": {
@@ -26,11 +26,11 @@ export default {
   "c7-ct-3": {
     bigIdea: "Decimals show parts smaller than one",
     visual: { type: "placeChart", props: { labels: ["Tens", "Ones", "Tenths", "Hundredths"], digits: [2, 4, 7, 5], point: 2 } },
-    explore: { type: "numberLine", props: { min: 0, max: 2, start: 0.3, jumps: [0.4, 0.5, 0.6], tickEvery: 0.1, labelEvery: 0.5 } },
+    explore: { type: "numberLine", props: { min: 0, max: 2, start: 0, jumps: [0.4, 0.5, 0.6], tickEvery: 0.1, labelEvery: 0.5 } },
     prompt: "Add 0.4, 0.5 and 0.6 on the number line.",
     keyWords: ["decimal point", "tenths", "hundredths", "compare", "add"],
     checks: [
-      { q: "Which is greater?", options: ["0.5", "0.45", "0.405", "0.054"], answer: 0 },
+      { q: "Which is the greatest?", options: ["1.09", "1.9", "1.099", "1.19"], answer: 1 },
       { q: "2.75 + 1.5 = ?", options: ["2.90", "3.25", "4.25", "4.80"], answer: 2 },
     ],
   },
@@ -50,7 +50,7 @@ export default {
     prompt: "Tap an angle. Which others are equal to it?",
     keyWords: ["parallel", "transversal", "corresponding", "alternate", "co-interior"],
     checks: [
-      { q: "Corresponding angles on parallel lines are…", options: ["equal", "always 90°", "add to 90°", "add to 360°"], answer: 0 },
+      { q: "Two parallel lines, one transversal. An angle is 72°. Its alternate angle is…", options: ["108°", "72°", "18°", "288°"], answer: 1 },
       { q: "One co-interior angle is 110°. The other is…", options: ["110°", "70°", "90°", "250°"], answer: 1 },
     ],
   },
@@ -72,7 +72,7 @@ export default {
     exploreNote: "Hands-on proof: tear the three corners of a paper triangle and place them on a straight line.",
     keyWords: ["triangle", "angle sum", "equilateral", "isosceles", "scalene", "right-angled"],
     checks: [
-      { q: "Two angles are 50° and 60°. The third is…", options: ["60°", "70°", "80°", "110°"], answer: 1 },
+      { q: "Two angles are 35° and 90°. The third is…", options: ["55°", "65°", "125°", "145°"], answer: 0 },
       { q: "A triangle with all sides equal is…", options: ["scalene", "isosceles only", "equilateral", "right-angled"], answer: 2 },
     ],
   },
@@ -83,7 +83,7 @@ export default {
     keyWords: ["product", "of", "reciprocal", "divide", "simplest form"],
     checks: [
       { q: "1/2 × 3/5 = ?", options: ["4/7", "3/10", "3/7", "1/10"], answer: 1 },
-      { q: "3/4 ÷ 1/2 = ?", options: ["3/8", "1 1/2", "2/3", "4/6"], answer: 1, explain: "Multiply by the reciprocal: 3/4 × 2 = 6/4." },
+      { q: "2 ÷ 1/4 = ?", options: ["1/2", "1/8", "4", "8"], answer: 3 },
     ],
   },
   "c7-ai-1": {
@@ -96,7 +96,7 @@ export default {
     prompt: "Tap a domain. Can you add one more example?",
     keyWords: ["Data Science", "Computer Vision", "NLP", "domain", "application"],
     checks: [
-      { q: "An app that translates Hindi to Tamil uses…", options: ["Computer Vision", "NLP", "Data Science only", "No AI"], answer: 1 },
+      { q: "An app that listens to your question and answers it uses…", options: ["Computer Vision", "NLP", "Data Science only", "No AI"], answer: 1 },
       { q: "Detecting litter in CCTV images uses…", options: ["Computer Vision", "NLP", "Audio only", "a calculator"], answer: 0 },
     ],
   },

@@ -21,7 +21,8 @@ function canTouchSection(user, section) {
   return user.schoolId && user.schoolId === section.schoolId;
 }
 
-export async function PATCH(req, { params }) {
+export async function PATCH(req, props) {
+  const params = await props.params;
   const { user, response } = await requireAdmin();
   if (response) return response;
   const existing = findSectionById(params.id);
@@ -65,7 +66,8 @@ export async function PATCH(req, { params }) {
   return NextResponse.json({ section: updated });
 }
 
-export async function DELETE(_req, { params }) {
+export async function DELETE(_req, props) {
+  const params = await props.params;
   const { user, response } = await requireAdmin();
   if (response) return response;
   const existing = findSectionById(params.id);

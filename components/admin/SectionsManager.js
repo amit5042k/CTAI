@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function SectionsManager({
@@ -17,11 +17,6 @@ export default function SectionsManager({
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const teachersById = useMemo(
-    () => Object.fromEntries(teachers.map((t) => [t.id, t])),
-    [teachers],
-  );
 
   async function addSection(e) {
     e.preventDefault();

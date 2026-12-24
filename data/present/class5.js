@@ -7,7 +7,7 @@ export default {
     prompt: "Reveal the trip step by step. Can you find a quicker plan?",
     keyWords: ["route", "distance", "time", "plan", "total"],
     checks: [
-      { q: "A bus goes 60 km each hour. How far in 4 hours?", options: ["64 km", "200 km", "240 km", "15 km"], answer: 2 },
+      { q: "A bus goes 50 km each hour. How far in 4 hours?", options: ["54 km", "200 km", "240 km", "12 km"], answer: 1 },
       { q: "Leave at 7:30 a.m., travel 5 hours. Arrive at…", options: ["12:30 p.m.", "11:30 a.m.", "1:30 p.m.", "12:00 noon"], answer: 0 },
     ],
   },
@@ -19,8 +19,8 @@ export default {
     exploreNote: "Draw a 0–1 number line split into eighths on the board: 3/8 + 2/8 = 5/8 lands on the fifth tick.",
     keyWords: ["fraction", "numerator", "denominator", "like fractions", "number line"],
     checks: [
-      { q: "2/7 + 3/7 = ?", options: ["5/14", "5/7", "6/7", "1"], answer: 1 },
-      { q: "Which is bigger?", options: ["3/10", "7/10", "they are equal", "can't tell"], answer: 1 },
+      { q: "3/10 + 4/10 = ?", options: ["7/20", "7/10", "12/10", "1/10"], answer: 1 },
+      { q: "Which is bigger: 1/3 or 1/6?", options: ["1/3", "1/6", "they are equal", "can't tell"], answer: 0 },
     ],
   },
   "c5-ct-3": {
@@ -29,8 +29,8 @@ export default {
     prompt: "Make a quarter turn, a half turn and a full turn.",
     keyWords: ["turn", "right angle", "acute", "obtuse", "quarter turn"],
     checks: [
-      { q: "A half turn is…", options: ["90°", "180°", "270°", "360°"], answer: 1 },
-      { q: "An angle smaller than a right angle is…", options: ["acute", "obtuse", "straight", "reflex"], answer: 0 },
+      { q: "Two quarter turns make…", options: ["a full turn", "a half turn", "a three-quarter turn", "no turn"], answer: 1 },
+      { q: "A 135° angle is…", options: ["acute", "right", "obtuse", "straight"], answer: 2 },
     ],
   },
   "c5-ct-4": {
@@ -39,7 +39,7 @@ export default {
     prompt: "Guide the traveller from the Station to the Market.",
     keyWords: ["grid", "map", "north", "east", "route", "location"],
     checks: [
-      { q: "Facing North, you turn right. Now you face…", options: ["South", "East", "West", "North"], answer: 1 },
+      { q: "Facing South, you turn left. Now you face…", options: ["North", "East", "West", "South"], answer: 1 },
       { q: "From B2 move 3 squares East. You reach…", options: ["E2", "B5", "C3", "D2"], answer: 0 },
     ],
   },
@@ -60,7 +60,7 @@ export default {
     prompt: "Each cow gives 8 litres a day. How much from 6 cows?",
     keyWords: ["rate", "per", "multiply", "divide", "litres"],
     checks: [
-      { q: "4 cows give 32 litres. One cow gives…", options: ["4 l", "8 l", "28 l", "128 l"], answer: 1 },
+      { q: "3 cows give 36 litres. One cow gives…", options: ["9 l", "12 l", "33 l", "108 l"], answer: 1 },
       { q: "Milk at ₹50 a litre. 6 litres cost…", options: ["₹56", "₹300", "₹250", "₹350"], answer: 1 },
     ],
   },
@@ -72,7 +72,7 @@ export default {
     keyWords: ["polygon", "tiling", "tessellation", "rule", "pattern"],
     checks: [
       { q: "Which shape does NOT tile a floor without gaps?", options: ["Square", "Equilateral triangle", "Regular hexagon", "Circle"], answer: 3 },
-      { q: "Rule ‘double it’: 3, 6, 12, … next?", options: ["15", "18", "24", "36"], answer: 2 },
+      { q: "Rule ‘add 4’: 5, 9, 13, … next?", options: ["16", "17", "18", "26"], answer: 1 },
     ],
   },
   "c5-ct-8": {
@@ -114,7 +114,7 @@ export default {
     keyWords: ["area", "tile", "square unit", "fraction", "whole"],
     checks: [
       { q: "A quilt is 6 squares by 5 squares. Total squares?", options: ["11", "22", "30", "36"], answer: 2 },
-      { q: "3 of 12 squares are red. Fraction red?", options: ["1/3", "1/4", "3/4", "1/12"], answer: 1 },
+      { q: "2 of 12 squares are red. Fraction red?", options: ["1/2", "1/6", "2/6", "1/12"], answer: 1 },
     ],
   },
   "c5-ct-12": {
@@ -154,7 +154,7 @@ export default {
     prompt: "Each ● = 10 books. What does half a ● mean?",
     keyWords: ["pictograph", "key", "scale", "infer", "half symbol"],
     checks: [
-      { q: "Key ● = 10. 3½ ● shows…", options: ["3", "30", "35", "40"], answer: 2 },
+      { q: "Key ● = 10. 2½ ● shows…", options: ["2", "20", "25", "30"], answer: 2 },
       { q: "On which day were the most books borrowed?", options: ["Mon", "Tue", "Wed", "Thu"], answer: 2 },
     ],
   },

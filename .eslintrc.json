@@ -1,0 +1,11 @@
+{
+  "root": true,
+  "extends": ["next/core-web-vitals"],
+  "rules": {
+    "@next/next/no-img-element": "off",
+    "import/no-anonymous-default-export": "off",
+    "no-undef": "error",
+    "no-unused-vars": ["warn", { "ignoreRestSiblings": true, "args": "none", "varsIgnorePattern": "^_" }]
+  },
+  "env": { "browser": true, "node": true, "es2022": true }
+}

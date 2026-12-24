@@ -8,8 +8,8 @@ export default {
     prompt: "Which flat shapes can you find on the faces of the solids?",
     keyWords: ["2D", "3D", "flat", "solid", "face", "properties"],
     checks: [
-      { q: "A brick looks like a…", options: ["Cube", "Cuboid", "Cylinder", "Cone"], answer: 1 },
-      { q: "Which is a 2D shape?", options: ["Ball", "Box", "Circle", "Can"], answer: 2 },
+      { q: "Which solid has no edges and no corners?", options: ["Cube", "Cone", "Sphere", "Cuboid"], answer: 2 },
+      { q: "What flat shape are the two ends of a can?", options: ["Square", "Circle", "Triangle", "Rectangle"], answer: 1 },
     ],
   },
   "c4-ct-2": {
@@ -18,7 +18,7 @@ export default {
     prompt: "Turn on one clue at a time. Which numbers can we cross out?",
     keyWords: ["clue", "eliminate", "possible", "logic", "deduce"],
     checks: [
-      { q: "I am between 10 and 20. I am odd. I am a multiple of 5. Who am I?", options: ["10", "15", "20", "25"], answer: 1 },
+      { q: "I am between 30 and 40. I am odd and a multiple of 3. I do not end in 3. Who am I?", options: ["33", "36", "37", "39"], answer: 3 },
       { q: "Which clue removes the most numbers from 1–50?", options: ["is even", "is less than 49", "is not 7", "is more than 2"], answer: 0 },
     ],
   },
@@ -29,8 +29,8 @@ export default {
     prompt: "Spot the rule. What are the next two numbers?",
     keyWords: ["pattern", "odd", "even", "rule", "next term"],
     checks: [
-      { q: "Odd + odd is always…", options: ["odd", "even", "zero", "a multiple of 3"], answer: 1, explain: "e.g. 3 + 5 = 8." },
-      { q: "5, 10, 15, 20, … the 6th number is…", options: ["25", "30", "35", "60"], answer: 1 },
+      { q: "Which sum is odd?", options: ["3 + 5", "2 + 8", "4 + 7", "9 + 1"], answer: 2 },
+      { q: "3, 6, 9, 12, … the 6th number is…", options: ["15", "18", "21", "36"], answer: 1 },
     ],
   },
   "c4-ct-4": {
@@ -40,7 +40,7 @@ export default {
     keyWords: ["thousands", "place value", "expanded form", "compare", "order"],
     checks: [
       { q: "5000 + 300 + 7 = ?", options: ["537", "5307", "5370", "5037"], answer: 1 },
-      { q: "Which is smaller?", options: ["4099", "4190", "4109", "4910"], answer: 0 },
+      { q: "Which is the smallest?", options: ["4099", "4190", "4109", "4910"], answer: 0 },
     ],
   },
   "c4-ct-5": {
@@ -49,8 +49,8 @@ export default {
     prompt: "Shade the bars. Which fractions cover the same amount?",
     keyWords: ["half", "quarter", "equal parts", "fraction", "whole"],
     checks: [
-      { q: "A roti is cut into 4 equal parts. One part is…", options: ["1/2", "1/3", "1/4", "4/1"], answer: 2 },
-      { q: "Half of 12 bananas is…", options: ["4", "6", "8", "24"], answer: 1 },
+      { q: "A pizza has 8 equal slices. You eat 2. What fraction is left?", options: ["2/8", "6/8", "8/6", "1/8"], answer: 1 },
+      { q: "A quarter of 12 bananas is…", options: ["3", "4", "6", "8"], answer: 0 },
     ],
   },
   "c4-ct-6": {
@@ -59,7 +59,7 @@ export default {
     prompt: "Change the pencil length. How many millimetres is it?",
     keyWords: ["centimetre", "metre", "millimetre", "estimate", "ruler"],
     checks: [
-      { q: "1 metre = ? centimetres", options: ["10", "100", "1000", "60"], answer: 1 },
+      { q: "A ribbon is 1 m 20 cm long. How many centimetres is that?", options: ["12", "102", "120", "1200"], answer: 2 },
       { q: "Best unit for the length of a classroom?", options: ["mm", "cm", "m", "km"], answer: 2 },
     ],
   },
@@ -89,7 +89,7 @@ export default {
     prompt: "Make an array for 24 in two different ways.",
     keyWords: ["equal groups", "array", "repeated addition", "product", "times table"],
     checks: [
-      { q: "7 + 7 + 7 + 7 = ?", options: ["4 × 7 = 28", "7 × 7 = 49", "4 + 7 = 11", "3 × 7 = 21"], answer: 0 },
+      { q: "9 + 9 + 9 + 9 + 9 = ?", options: ["5 × 9 = 45", "9 × 9 = 81", "5 + 9 = 14", "4 × 9 = 36"], answer: 0 },
       { q: "Which array shows 3 × 8?", options: ["3 rows of 8", "3 rows of 3", "8 rows of 8", "11 in a row"], answer: 0 },
     ],
   },
@@ -109,8 +109,8 @@ export default {
     prompt: "Predict the other half — then reflect to check.",
     keyWords: ["symmetry", "line of symmetry", "mirror", "half", "reflection"],
     checks: [
-      { q: "How many lines of symmetry does a square have?", options: ["1", "2", "4", "0"], answer: 2 },
-      { q: "Which letter has a vertical line of symmetry?", options: ["F", "A", "J", "S"], answer: 1 },
+      { q: "A butterfly with matching wings has how many lines of symmetry?", options: ["0", "1", "2", "4"], answer: 1 },
+      { q: "Which letter has a vertical line of symmetry?", options: ["F", "M", "J", "S"], answer: 1 },
     ],
   },
   "c4-ct-12": {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireSuperadmin } from "@/lib/adminGuard";
+import { isBlank, isEmail } from "@/lib/validate";
 import {
   createUser,
   findUserByEmail,
@@ -23,7 +24,7 @@ export async function POST(req) {
   const { response } = await requireSuperadmin();
   if (response) return response;
   const { name, email, password, schoolId } = await req.json();
-  if (!name || !email || !password || !schoolId) {
+  if (isBlank(name) || isBlank(email) || !password || !schoolId) {
     return NextResponse.json(
       { error: "name, email, password and schoolId are required" },
       { status: 400 },
@@ -38,7 +39,7 @@ export async function POST(req) {
   if (!findSchoolById(schoolId)) {
     return NextResponse.json({ error: "Unknown school" }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+  if (!isEmail(email)) {
     return NextResponse.json(
       { error: "Enter a valid email address" },
       { status: 400 },

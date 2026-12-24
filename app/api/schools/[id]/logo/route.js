@@ -5,7 +5,8 @@ import { findSchoolById, ctaiDataDir } from "@/lib/db";
 
 const LOGO_DIR = path.join(ctaiDataDir, "logos");
 
-export async function GET(req, { params }) {
+export async function GET(req, props) {
+  const params = await props.params;
   const school = findSchoolById(params.id);
   if (!school || !school.logoExt)
     return NextResponse.json({ error: "No logo" }, { status: 404 });

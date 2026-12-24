@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { createUser, findUserByEmail, countByRole, publicUser } from "@/lib/db";
 import { startSession } from "@/lib/auth";
+import { isBlank, isEmail } from "@/lib/validate";
 
 // One-time bootstrap to create the very first SUPERADMIN.
 // Disabled the moment a superadmin exists. After that all users are
@@ -19,9 +20,15 @@ export async function POST(req) {
     }
 
     const { name, email, password } = await req.json();
-    if (!name || !email || !password) {
+    if (isBlank(name) || isBlank(email) || !password) {
       return NextResponse.json(
         { error: "Name, email and password are required" },
+        { status: 400 },
+      );
+    }
+    if (!isEmail(email)) {
+      return NextResponse.json(
+        { error: "Enter a valid email address" },
         { status: 400 },
       );
     }
@@ -39,6 +46,14 @@ export async function POST(req) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
+    // Check again: hashing takes a moment, and two people submitting this
+    // form together must not both become superadmin.
+    if (countByRole("superadmin") > 0) {
+      return NextResponse.json(
+        { error: "A superadmin was just created. Please sign in instead." },
+        { status: 403 },
+      );
+    }
     const user = createUser({
       name,
       email,

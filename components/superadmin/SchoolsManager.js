@@ -151,26 +151,32 @@ function SchoolRow({ school, onSave, onDelete }) {
   const [logoVer, setLogoVer] = useState(0); // bust cache after upload
   const [hasLogo, setHasLogo] = useState(!!school.logoExt);
   const [logoBusy, setLogoBusy] = useState(false);
-  const dirty = name !== school.name || code !== school.code;
+  const dirty = name.trim() !== school.name || code.trim() !== school.code;
 
   async function uploadLogo(e) {
     const file = e.target.files?.[0];
+    e.target.value = ""; // so the same file can be chosen again
     if (!file) return;
     setLogoBusy(true);
-    const fd = new FormData();
-    fd.append("logo", file);
-    const res = await fetch(`/api/superadmin/schools/${school.id}/logo`, {
-      method: "POST",
-      body: fd,
-    });
-    setLogoBusy(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      alert(data.error || "Upload failed");
-      return;
+    try {
+      const fd = new FormData();
+      fd.append("logo", file);
+      const res = await fetch(`/api/superadmin/schools/${school.id}/logo`, {
+        method: "POST",
+        body: fd,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Upload failed");
+        return;
+      }
+      setHasLogo(true);
+      setLogoVer(logoVer + 1);
+    } catch {
+      alert("Upload failed. Check your connection and try again.");
+    } finally {
+      setLogoBusy(false);
     }
-    setHasLogo(true);
-    setLogoVer(logoVer + 1);
   }
 
   async function removeLogo() {
@@ -179,6 +185,7 @@ function SchoolRow({ school, onSave, onDelete }) {
       method: "DELETE",
     });
     if (res.ok) setHasLogo(false);
+    else alert("Could not remove the logo. Please try again.");
   }
 
   return (
@@ -213,13 +220,15 @@ function SchoolRow({ school, onSave, onDelete }) {
             />
             {logoBusy ? "Uploading…" : "Upload logo"}
           </label>
-          <button
-            type="button"
-            onClick={removeLogo}
-            className="text-slate-500 hover:underline"
-          >
-            Remove
-          </button>
+          {hasLogo && (
+            <button
+              type="button"
+              onClick={removeLogo}
+              className="text-slate-500 hover:underline"
+            >
+              Remove
+            </button>
+          )}
         </div>
       </td>
       <td className="py-2 pr-4">

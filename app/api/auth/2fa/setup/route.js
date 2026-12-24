@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { getCurrentUser } from "@/lib/auth";
-import { findUserById, updateUser } from "@/lib/db";
+import { updateUser } from "@/lib/db";
 import { generateBase32Secret, otpauthURI } from "@/lib/totp";
 
 // Generate (or rotate) a pending TOTP secret for the current user.

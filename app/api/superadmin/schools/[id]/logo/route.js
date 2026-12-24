@@ -13,7 +13,8 @@ const ALLOWED = {
 };
 const MAX_BYTES = 1_000_000; // 1 MB
 
-export async function POST(req, { params }) {
+export async function POST(req, props) {
+  const params = await props.params;
   const { response } = await requireSuperadmin();
   if (response) return response;
   const school = findSchoolById(params.id);
@@ -51,7 +52,8 @@ export async function POST(req, { params }) {
   return NextResponse.json({ school: result.school });
 }
 
-export async function DELETE(_req, { params }) {
+export async function DELETE(_req, props) {
+  const params = await props.params;
   const { response } = await requireSuperadmin();
   if (response) return response;
   const school = findSchoolById(params.id);

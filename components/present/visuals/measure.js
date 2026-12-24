@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, clamp, sin, cos } from "./kit";
 
 // ---------------------------------------------------------------- share
 export function Share({ total = 13, groups = 4, interactive }) {
@@ -65,20 +65,21 @@ export function ArrayDots({ rows = 3, cols = 4, item = "circle", interactive }) 
 const fmtW = (g, unit) => (unit === "ml" ? (g >= 1000 ? `${g / 1000} l` : `${g} ml`) : g >= 1000 ? `${g / 1000} kg` : `${g} g`);
 export function Balance({ left = [1000], right = [500, 200], weights = [500, 200, 100, 50], unit = "g", leftLabel, interactive }) {
   const [R, setR] = useState(interactive ? [] : right);
+  const PER_ROW = 5, MAX = 15; // three rows fit between the pan and the beam
   const L = left.reduce((a, b) => a + b, 0), Rs = R.reduce((a, b) => a + b, 0);
   const tilt = clamp(((Rs - L) / Math.max(L, Rs, 1)) * 14, -14, 14);
   const pan = (items, x, label) => (
     <g transform={`translate(${x},0)`}>
-      <line x1={-130} y1={0} x2={0} y2={150} stroke={C.muted} strokeWidth={3} />
-      <line x1={130} y1={0} x2={0} y2={150} stroke={C.muted} strokeWidth={3} />
+      <line x1={0} y1={0} x2={-165} y2={150} stroke={C.muted} strokeWidth={3} />
+      <line x1={0} y1={0} x2={165} y2={150} stroke={C.muted} strokeWidth={3} />
       <path d="M-170,150 Q0,215 170,150 Z" fill={C.yellowSoft} stroke={C.yellow} strokeWidth={4} />
       {label ? <g><rect x={-110} y={50} width={220} height={100} rx={16} fill={C.purpleSoft} stroke={C.purple} strokeWidth={3} /><Txt x={0} y={100} s={30} w={800}>{label}</Txt></g>
-        : items.map((w, k) => <g key={k}><rect x={-160 + (k % 4) * 82} y={92 - Math.floor(k / 4) * 62} width={76} height={56} rx={8} fill={PAL[k % PAL.length]} /><Txt x={-122 + (k % 4) * 82} y={120 - Math.floor(k / 4) * 62} s={22} w={800} fill="#fff">{fmtW(w, unit)}</Txt></g>)}
+        : items.map((w, k) => <g key={k}><rect x={-165 + (k % PER_ROW) * 66} y={104 - Math.floor(k / PER_ROW) * 49} width={63} height={46} rx={8} fill={PAL[k % PAL.length]} /><Txt x={-133.5 + (k % PER_ROW) * 66} y={127 - Math.floor(k / PER_ROW) * 49} s={19} w={800} fill="#fff">{fmtW(w, unit)}</Txt></g>)}
     </g>
   );
   return (
     <Panel readout={`Left ${fmtW(L, unit)} · Right ${fmtW(Rs, unit)} → ${L === Rs ? "Balanced!" : Rs > L ? "Right side is heavier" : "Left side is heavier"}`}
-      controls={interactive && <>{weights.map((w) => <Btn key={w} onClick={() => setR((r) => [...r, w])}>{`+${fmtW(w, unit)}`}</Btn>)}<Btn onClick={() => setR([])}>Clear</Btn></>}>
+      controls={interactive && <>{weights.map((w) => <Btn key={w} disabled={R.length >= MAX} onClick={() => setR((r) => [...r, w])}>{`+${fmtW(w, unit)}`}</Btn>)}<Btn onClick={() => setR([])}>Clear</Btn></>}>
       <Svg w={1100} h={520}>
         <polygon points="520,500 580,500 560,140 540,140" fill={C.muted} />
         <rect x={440} y={490} width={220} height={22} rx={8} fill={C.ink} />
@@ -97,6 +98,7 @@ export function Balance({ left = [1000], right = [500, 200], weights = [500, 200
 const NOTES = [500, 200, 100, 50, 20, 10, 5, 2, 1];
 export function Money({ price = 37, paid = [50], options = [1, 2, 5, 10, 20, 50, 100], item = "Item", interactive }) {
   const [P, setP] = useState(interactive ? [] : paid);
+  const MAX = 12; // two rows of notes and coins
   const sum = P.reduce((a, b) => a + b, 0);
   const change = sum - price;
   const changeParts = [];
@@ -107,13 +109,13 @@ export function Money({ price = 37, paid = [50], options = [1, 2, 5, 10, 20, 50,
     : <g key={k}><circle cx={x + 40} cy={y + 39} r={38} fill={C.yellowSoft} stroke={C.yellow} strokeWidth={4} /><Txt x={x + 40} y={y + 39} s={28} w={800}>{`₹${v}`}</Txt></g>);
   return (
     <Panel readout={`${item} costs ₹${price} · paid ₹${sum} → ${change >= 0 ? `change ₹${change}${changeParts.length ? ` (${changeParts.map((n) => `₹${n}`).join(" + ")})` : ""}` : `₹${-change} more needed`}`}
-      controls={interactive && <>{options.map((v) => <Btn key={v} onClick={() => setP((p) => [...p, v])}>{`₹${v}`}</Btn>)}<Btn onClick={() => setP([])}>Clear</Btn></>}>
+      controls={interactive && <>{options.map((v) => <Btn key={v} disabled={P.length >= MAX} onClick={() => setP((p) => [...p, v])}>{`₹${v}`}</Btn>)}<Btn onClick={() => setP([])}>Clear</Btn></>}>
       <Svg w={1200} h={300}>
         <rect x={10} y={20} width={220} height={240} rx={18} fill={C.blueSoft} stroke={C.blue} strokeWidth={3} />
         <Txt x={120} y={110} s={30} w={700}>{item}</Txt>
         <Txt x={120} y={170} s={48} w={800} fill={C.blue}>{`₹${price}`}</Txt>
         <Txt x={300} y={20} s={24} a="start" fill={C.muted} w={700}>Paid</Txt>
-        {P.slice(0, 12).map((v, k) => draw(v, 280 + (k % 6) * 160, 50 + Math.floor(k / 6) * 100, k))}
+        {P.map((v, k) => draw(v, 280 + (k % 6) * 160, 50 + Math.floor(k / 6) * 100, k))}
       </Svg>
     </Panel>
   );
@@ -132,7 +134,7 @@ export function Clock({ h = 3, m = 15, interactive }) {
   const [t, setT] = useState(h * 60 + m);
   const H = Math.floor(t / 60) % 24, M = t % 60;
   const ha = ((H % 12) + M / 60) * 30, ma = M * 6;
-  const hand = (deg, len, w, col) => <line x1={0} y1={0} x2={Math.sin(deg * Math.PI / 180) * len} y2={-Math.cos(deg * Math.PI / 180) * len} stroke={col} strokeWidth={w} strokeLinecap="round" />;
+  const hand = (deg, len, w, col) => <line x1={0} y1={0} x2={sin(deg * Math.PI / 180) * len} y2={-cos(deg * Math.PI / 180) * len} stroke={col} strokeWidth={w} strokeLinecap="round" />;
   const add = (d) => setT((x) => (x + d + 1440) % 1440);
   return (
     <Panel readout={`${String(H).padStart(2, "0")}:${String(M).padStart(2, "0")} · ${words(H, M)} · ${H < 12 ? "a.m." : "p.m."}`}
@@ -145,11 +147,11 @@ export function Clock({ h = 3, m = 15, interactive }) {
           <circle r={210} fill="#fff" stroke={C.ink} strokeWidth={10} />
           {Array.from({ length: 60 }, (_, k) => {
             const a = k * 6 * Math.PI / 180, big = k % 5 === 0;
-            return <line key={k} x1={Math.sin(a) * (big ? 178 : 190)} y1={-Math.cos(a) * (big ? 178 : 190)} x2={Math.sin(a) * 200} y2={-Math.cos(a) * 200} stroke={C.ink} strokeWidth={big ? 5 : 2} />;
+            return <line key={k} x1={sin(a) * (big ? 178 : 190)} y1={-cos(a) * (big ? 178 : 190)} x2={sin(a) * 200} y2={-cos(a) * 200} stroke={C.ink} strokeWidth={big ? 5 : 2} />;
           })}
           {Array.from({ length: 12 }, (_, k) => {
             const a = (k + 1) * 30 * Math.PI / 180;
-            return <Txt key={k} x={Math.sin(a) * 148} y={-Math.cos(a) * 148} s={36} w={800}>{k + 1}</Txt>;
+            return <Txt key={k} x={sin(a) * 148} y={-cos(a) * 148} s={36} w={800}>{k + 1}</Txt>;
           })}
           {hand(ha, 100, 14, C.ink)}
           {hand(ma, 160, 8, C.blue)}
@@ -219,7 +221,7 @@ export function GridMap({ cols = 8, rows = 6, places = [], start = [0, 5], moves
     <Panel readout={`At ${label(cur)}${here ? ` — ${here.name}` : ""} · ${path.length - 1} steps`}
       controls={interactive && <>{["N", "W", "E", "S"].map((m) => <Btn key={m} wide onClick={() => move(m)}>{{ N: "↑ North", S: "↓ South", E: "East →", W: "← West" }[m]}</Btn>)}
         <Btn onClick={() => { setPos(start); setTrail([start]); }}>Reset</Btn></>}>
-      <Svg w={cols * cs + 230} h={rows * cs + 60}>
+      <Svg w={cols * cs + 310} h={rows * cs + 60}>
         <g transform="translate(50,10)">
           {Array.from({ length: cols * rows }, (_, i) => <rect key={i} x={(i % cols) * cs} y={Math.floor(i / cols) * cs} width={cs} height={cs} fill={(i + Math.floor(i / cols)) % 2 ? "#f8fafc" : "#fff"} stroke={C.line} strokeWidth={2} />)}
           {Array.from({ length: cols }, (_, c) => <Txt key={c} x={c * cs + cs / 2} y={rows * cs + 24} s={22} w={700} fill={C.muted}>{String.fromCharCode(65 + c)}</Txt>)}
@@ -227,13 +229,17 @@ export function GridMap({ cols = 8, rows = 6, places = [], start = [0, 5], moves
           {places.map((pl, k) => (
             <g key={k}>
               <rect x={pl.x * cs + 6} y={pl.y * cs + 6} width={cs - 12} height={cs - 12} rx={10} fill={SOFT[k % SOFT.length]} stroke={PAL[k % PAL.length]} strokeWidth={3} />
-              <Txt x={pl.x * cs + cs / 2} y={pl.y * cs + cs / 2} s={Math.min(18, cs / 5)} w={800} fill={PAL[k % PAL.length]}>{pl.short || pl.name.slice(0, 7)}</Txt>
             </g>
           ))}
           <polyline points={path.map(([x, y]) => `${x * cs + cs / 2},${y * cs + cs / 2}`).join(" ")} fill="none" stroke={C.blue} strokeWidth={6} strokeLinejoin="round" strokeDasharray="2 12" strokeLinecap="round" />
-          <circle cx={cur[0] * cs + cs / 2} cy={cur[1] * cs + cs / 2} r={cs * 0.28} fill={C.blue} stroke="#fff" strokeWidth={4} />
+          <circle cx={cur[0] * cs + cs / 2} cy={cur[1] * cs + cs / 2} r={cs * 0.2} fill={C.blue} stroke="#fff" strokeWidth={4} />
+          {/* Names go on last, with a white edge, so the route never hides them. */}
+          {places.map((pl, k) => (
+            <Txt key={k} x={pl.x * cs + cs / 2} y={pl.y * cs + 15} s={20} w={800} fill={PAL[k % PAL.length]}
+              stroke="#fff" strokeWidth={6} paintOrder="stroke" strokeLinejoin="round">{pl.name}</Txt>
+          ))}
         </g>
-        <g transform={`translate(${cols * cs + 150},${rows * cs / 2 + 10})`}>
+        <g transform={`translate(${cols * cs + 180},${rows * cs / 2 + 10})`}>
           <circle r={70} fill="#fff" stroke={C.line} strokeWidth={3} />
           <polygon points="0,-62 12,0 0,10 -12,0" fill={C.red} /><polygon points="0,62 12,0 0,-10 -12,0" fill={C.muted} />
           <Txt x={0} y={-88} s={26} w={800} fill={C.red}>N</Txt><Txt x={0} y={90} s={24} w={700}>S</Txt>

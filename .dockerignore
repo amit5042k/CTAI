@@ -7,12 +7,15 @@ node_modules
 .env.*.local
 npm-debug.log*
 
-# bulky source PDFs — not needed at runtime
+# not needed at runtime
+docs
+*.md
 data/*.pdf
-data/store.json
-data/store.json.migrated
-data/portal.db
-data/portal.db-*
+
+# accounts, uploads and the sign-in key must never go into the image
+data/store.json*
+data/portal.db*
+data/.jwt-secret
 data/logos
 
 # editor / OS junk

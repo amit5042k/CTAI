@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Seed an admin or superadmin into data/portal.db without using the web bootstrap.
+ * Create an admin or superadmin, or reset the password of an existing one,
+ * without using the website.
  *
  * Usage:
  *   node scripts/create-admin.js --role superadmin --email root@portal.in --password mySecret123 --name "Root"
@@ -10,8 +11,13 @@
  *   ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, ADMIN_ROLE (default: superadmin),
  *   ADMIN_SCHOOL (school code, required when role=admin)
  *
- * Safe to run multiple times: existing emails get their password reset
- * and role/school updated.
+ * Lost the phone with the authenticator app? Add --reset-2fa to switch
+ * 2-step sign-in off for that account:
+ *   node scripts/create-admin.js --email root@portal.in --password newSecret123 --reset-2fa
+ *
+ * Safe to run multiple times. For an account that already exists only the
+ * password changes, plus whatever else is given: its name, role and school
+ * stay as they are unless you pass --name, --role or --school.
  */
 
 const path = require("node:path");
@@ -35,17 +41,16 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv);
-const email = (args.email || process.env.ADMIN_EMAIL || "").toLowerCase();
+const email = (args.email || process.env.ADMIN_EMAIL || "")
+  .trim()
+  .toLowerCase();
 const password = args.password || process.env.ADMIN_PASSWORD || "";
-const name = args.name || process.env.ADMIN_NAME || "Administrator";
-const role = (
-  args.role ||
-  process.env.ADMIN_ROLE ||
-  "superadmin"
-).toLowerCase();
+const givenName = args.name || process.env.ADMIN_NAME || "";
+const givenRole = (args.role || process.env.ADMIN_ROLE || "").toLowerCase();
 const schoolCode = args.school || process.env.ADMIN_SCHOOL || "";
+const reset2fa = !!args["reset-2fa"];
 
-if (!["superadmin", "admin"].includes(role)) {
+if (givenRole && !["superadmin", "admin"].includes(givenRole)) {
   console.error("--role must be 'superadmin' or 'admin'.");
   process.exit(1);
 }
@@ -96,14 +101,27 @@ db.exec(`
   );
 `);
 
+const existing = db.prepare(`SELECT * FROM users WHERE email = ?`).get(email);
+if (existing && !givenRole && !["superadmin", "admin"].includes(existing.role)) {
+  console.error(
+    `${email} is a ${existing.role} account. Pass --role admin or --role superadmin if you really want to change that.`,
+  );
+  process.exit(1);
+}
+const role = givenRole || existing?.role || "superadmin";
+const name = givenName || existing?.name || "Administrator";
+
 let schoolId = null;
 if (role === "admin") {
-  if (!schoolCode) {
+  if (!schoolCode && existing?.role === "admin") schoolId = existing.schoolId;
+  else if (!schoolCode) {
     console.error(
       "When --role=admin you must also pass --school <code> (or ADMIN_SCHOOL).",
     );
     process.exit(1);
   }
+}
+if (role === "admin" && schoolCode) {
   const school = db
     .prepare(`SELECT * FROM schools WHERE code = ? COLLATE NOCASE`)
     .get(schoolCode);
@@ -124,13 +142,23 @@ if (role === "admin") {
 }
 
 const passwordHash = bcrypt.hashSync(password, 10);
-const existing = db.prepare(`SELECT * FROM users WHERE email = ?`).get(email);
 
 if (existing) {
   db.prepare(
     `UPDATE users SET role = ?, passwordHash = ?, name = ?, schoolId = ? WHERE id = ?`,
   ).run(role, passwordHash, name, schoolId, existing.id);
   console.log(`Updated existing ${role}: ${email}`);
+  if (reset2fa) {
+    db.prepare(
+      `UPDATE users SET twoFactorEnabled = 0, twoFactorSecret = NULL,
+         pendingTwoFactorSecret = NULL WHERE id = ?`,
+    ).run(existing.id);
+    console.log("2-step sign-in is now off. Set it up again under Security.");
+  } else if (existing.twoFactorEnabled) {
+    console.log(
+      "2-step sign-in is still on for this account. Lost the phone? Run this again with --reset-2fa.",
+    );
+  }
 } else {
   db.prepare(
     `INSERT INTO users

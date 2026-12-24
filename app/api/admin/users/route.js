@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireAdmin, scopedSchoolId } from "@/lib/adminGuard";
+import { isBlank, isEmail } from "@/lib/validate";
 import {
   createUser,
   findUserByEmail,
@@ -35,7 +36,7 @@ export async function POST(req) {
     schoolId: bodySchoolId,
   } = await req.json();
 
-  if (!name || !email || !password || !role) {
+  if (isBlank(name) || isBlank(email) || !password || !role) {
     return NextResponse.json(
       { error: "name, email, password and role are required" },
       { status: 400 },
@@ -65,7 +66,7 @@ export async function POST(req) {
     return NextResponse.json({ error: "Unknown school" }, { status: 400 });
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+  if (!isEmail(email)) {
     return NextResponse.json(
       { error: "Enter a valid email address" },
       { status: 400 },

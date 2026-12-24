@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { requireSuperadmin } from "@/lib/adminGuard";
+import { accountKey, clearFailures } from "@/lib/rateLimit";
+import { isBlank } from "@/lib/validate";
 import {
   findUserById,
   updateUser,
@@ -9,8 +11,9 @@ import {
   publicUser,
 } from "@/lib/db";
 
-export async function PATCH(req, { params }) {
-  const { user: actor, response } = await requireSuperadmin();
+export async function PATCH(req, props) {
+  const params = await props.params;
+  const { response } = await requireSuperadmin();
   if (response) return response;
   const target = findUserById(params.id);
   if (!target || target.role !== "admin")
@@ -18,7 +21,11 @@ export async function PATCH(req, { params }) {
 
   const body = await req.json();
   const patch = {};
-  if (body.name !== undefined) patch.name = String(body.name).trim();
+  if (body.name !== undefined) {
+    if (isBlank(body.name))
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    patch.name = String(body.name).trim();
+  }
   if (body.schoolId !== undefined) {
     if (body.schoolId === null) patch.schoolId = null;
     else if (!findSchoolById(body.schoolId))
@@ -34,10 +41,13 @@ export async function PATCH(req, { params }) {
     patch.passwordHash = await bcrypt.hash(body.password, 10);
   }
   const updated = updateUser(params.id, patch);
+  // Someone locked out by wrong passwords can use the new one right away.
+  if (patch.passwordHash) clearFailures(accountKey(target.email));
   return NextResponse.json({ user: publicUser(updated) });
 }
 
-export async function DELETE(_req, { params }) {
+export async function DELETE(_req, props) {
+  const params = await props.params;
   const { user: actor, response } = await requireSuperadmin();
   if (response) return response;
   if (actor.id === params.id)

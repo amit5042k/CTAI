@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClass } from "@/data/curriculum";
-import { findUnit, publicUnit, studentBlockReason } from "@/lib/curriculumServer";
+import { findUnit, publicUnit, chapterBlockReason } from "@/lib/curriculumServer";
 import { getCurrentUser } from "@/lib/auth";
 import { getProgressForUser, isUnitUnlocked } from "@/lib/db";
 import Practice from "@/components/Practice";
+import StatusBadge from "@/components/StatusBadge";
 
-export default async function UnitDetailPage({ params }) {
+export default async function UnitDetailPage(props) {
+  const params = await props.params;
   const cls = getClass(params.classLevel);
   if (!cls) return notFound();
   const idx = cls.units.findIndex((u) => u.id === params.unitId);
@@ -23,16 +25,16 @@ export default async function UnitDetailPage({ params }) {
 
   const isOwnClassStudent =
     user?.role === "student" && user.classLevel === cls.classLevel;
-  // Students only get examples and practice for unlocked chapters of their
-  // own class (and only once they are placed in a section).
-  const blockReason = studentBlockReason(
+  // Examples and practice need a sign-in; students also need the chapter to
+  // be in their own class and unlocked for their section.
+  const blockReason = chapterBlockReason(
     user,
     cls.classLevel,
     unit.id,
     isUnitUnlocked,
   );
-  const studentLocked = !!blockReason;
-  const canTrack = isOwnClassStudent && !studentLocked;
+  const locked = !!blockReason;
+  const canTrack = isOwnClassStudent && !locked;
   const canSeeTeacherNotes =
     user?.role === "teacher" ||
     user?.role === "admin" ||
@@ -50,7 +52,7 @@ export default async function UnitDetailPage({ params }) {
           href={`/curriculum/${cls.classLevel}`}
           className="text-sm text-brand-700 hover:underline"
         >
-          ← Class {cls.classLevel} units
+          ← Class {cls.classLevel} chapters
         </Link>
         <div className="flex items-center gap-2">
           <span className="tag">
@@ -100,7 +102,7 @@ export default async function UnitDetailPage({ params }) {
         {isOwnClassStudent && (
           <div className="mt-5 border-t border-slate-100 pt-4 text-sm">
             <span className="text-slate-500">Status: </span>
-            <ProgressBadge status={status} />
+            <StatusBadge status={status} />
             <p className="mt-1 text-xs text-slate-500">
               Your status updates automatically as you answer the practice
               questions below.
@@ -109,10 +111,17 @@ export default async function UnitDetailPage({ params }) {
         )}
       </header>
 
-      {studentLocked && (
+      {locked && (
         <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           🔒{" "}
-          {blockReason === "other_class"
+          {blockReason === "signed_out" ? (
+            <>
+              <Link href="/login" className="font-medium underline">
+                Sign in
+              </Link>{" "}
+              with your school account to see the worked examples and practise.
+            </>
+          ) : blockReason === "other_class"
             ? `This chapter is for Class ${cls.classLevel}. You can open the chapters of your own class (Class ${user.classLevel}).`
             : blockReason === "no_section"
               ? "You have not been placed in a section yet, so chapters are still locked. Ask your school admin."
@@ -120,7 +129,7 @@ export default async function UnitDetailPage({ params }) {
         </div>
       )}
 
-      {studentLocked ? null : (unit.examples || []).length > 0 ? (
+      {locked ? null : (unit.examples || []).length > 0 ? (
         <section className="card">
           <h2 className="text-lg font-semibold">Worked examples</h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -157,22 +166,13 @@ export default async function UnitDetailPage({ params }) {
         </section>
       )}
 
-      {hasPractice ? (
-        studentLocked ? (
-          <section className="card opacity-70">
-            <h2 className="text-lg font-semibold">Self-do practice</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Practice will be available once your teacher unlocks this
-              chapter.
-            </p>
-          </section>
-        ) : (
-          <Practice
-            unitId={unit.id}
-            exercises={safeUnit.exercises}
-            canTrack={canTrack}
-          />
-        )
+      {locked ? null : hasPractice ? (
+        <Practice
+          key={unit.id}
+          unitId={unit.id}
+          exercises={safeUnit.exercises}
+          canTrack={canTrack}
+        />
       ) : (
         <section className="card">
           <h2 className="text-lg font-semibold">Self-do practice</h2>
@@ -316,21 +316,5 @@ export default async function UnitDetailPage({ params }) {
         )}
       </nav>
     </div>
-  );
-}
-
-function ProgressBadge({ status }) {
-  const map = {
-    not_started: ["bg-slate-100 text-slate-700", "Not started"],
-    in_progress: ["bg-amber-100 text-amber-800", "In progress"],
-    completed: ["bg-emerald-100 text-emerald-800", "Completed"],
-  };
-  const [cls, label] = map[status] || map.not_started;
-  return (
-    <span
-      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}
-    >
-      {label}
-    </span>
   );
 }

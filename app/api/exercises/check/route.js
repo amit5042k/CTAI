@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkAnswer, findUnit, studentBlockReason } from "@/lib/curriculumServer";
+import { checkAnswer, findUnit, chapterBlockReason } from "@/lib/curriculumServer";
 import { getCurrentUser } from "@/lib/auth";
 import {
   recordAttempt,
@@ -17,21 +17,29 @@ export async function POST(req) {
         { status: 400 },
       );
     }
-    // Students may only answer chapters of their own class that their
-    // section's teacher has unlocked. Check this before marking so the
-    // answer key is not revealed for locked chapters.
+    // Check access before marking, so the answer key is never revealed for
+    // a chapter that is closed to this person.
     const user = await getCurrentUser();
     const found = findUnit(unitId);
-    const blocked = found
-      ? studentBlockReason(user, found.classLevel, unitId, isUnitUnlocked)
-      : null;
+    if (!found)
+      return NextResponse.json({ error: "Unknown unit" }, { status: 400 });
+    const blocked = chapterBlockReason(
+      user,
+      found.classLevel,
+      unitId,
+      isUnitUnlocked,
+    );
     if (blocked) {
       const msg = {
+        signed_out: "You are signed out. Please sign in again to continue.",
         other_class: "This chapter belongs to another class.",
         no_section: "You are not in a section yet. Ask your school admin.",
         locked: "This chapter is locked. Ask your teacher to unlock it.",
       }[blocked];
-      return NextResponse.json({ error: msg }, { status: 403 });
+      return NextResponse.json(
+        { error: msg },
+        { status: blocked === "signed_out" ? 401 : 403 },
+      );
     }
 
     const result = checkAnswer(unitId, exerciseId, response);
@@ -41,22 +49,21 @@ export async function POST(req) {
 
     // Auto progress for signed-in students.
     let progress = null;
-    if (user?.role === "student" && found) {
+    if (user.role === "student") {
       recordAttempt({
         userId: user.id,
         unitId,
         exerciseId,
         correct: result.correct,
       });
-      const totalQuestions = (found.unit.exercises || []).length;
-      const myAttempts = getAttemptsForUnit(user.id, unitId);
       const correctIds = new Set(
-        myAttempts.filter((a) => a.correct).map((a) => a.exerciseId),
+        getAttemptsForUnit(user.id, unitId)
+          .filter((a) => a.correct)
+          .map((a) => a.exerciseId),
       );
-      const status =
-        correctIds.size >= totalQuestions && totalQuestions > 0
-          ? "completed"
-          : "in_progress";
+      const status = found.unit.exercises.every((e) => correctIds.has(e.id))
+        ? "completed"
+        : "in_progress";
       progress = setProgress({ userId: user.id, unitId, status });
     }
     return NextResponse.json({ ...result, progress });

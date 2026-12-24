@@ -1,74 +1,83 @@
 # CTAI Portal — Class 3 to 8
 
-A Next.js + Node.js web application for the **CTAI** subject (Coding,
-Computational Thinking & Artificial Intelligence) covering Classes 3 to 8,
-with separate authenticated experiences for **admins**, **teachers** and
-**students**.
+A Next.js + Node.js web application for **CTAI** (Computational Thinking &
+Artificial Intelligence), Classes 3 to 8, for one school or many.
 
-## Features
+New to the portal? Read the illustrated guide first:
+[docs/CTAI-Portal-Guide.pdf](docs/CTAI-Portal-Guide.pdf).
 
-- 6 grade-level curricula (Class 3 → Class 8) with units, learning outcomes
-  and hands-on activities
-- Admin panel for creating sections, enrolling teachers/students and
-  resetting passwords
-- Authentication with three roles (admin / teacher / student)
-  - Passwords hashed with bcrypt
-  - JWT session in an `httpOnly` cookie (signed with `jose`)
-- Student dashboard with personal progress tracking per unit
-- Teacher dashboard with a class-wise roster, sections, and per-student
-  drill-down
-- Students can only update progress in their own class
-- File-backed JSON store — zero external dependencies for local dev
+## What it does
+
+| Who | Can |
+|-----|-----|
+| **Superadmin** | Add schools (name, logo, own login page at `/<code>`) and school admins; use 2-step sign-in with an authenticator app |
+| **School admin** | Create sections, enrol teachers and students one by one or from a CSV file, reset passwords |
+| **Teacher** | See only their own sections, unlock chapters, present chapters on the classroom screen, follow each student's progress |
+| **Student** | Open the unlocked chapters of their own class, study worked examples and practise with instant right/wrong marking |
+
+- 80 chapters, each with learning outcomes, two worked examples, at least ten
+  graded questions, teacher notes and a ready-made slide deck.
+- Progress is saved and marked automatically: *In progress* from the first
+  answer, *Completed* when every question has been answered correctly.
+- Visitors who are not signed in see chapter outlines only.
 
 ## Tech stack
 
-- **Frontend & API:** Next.js 14 App Router (React 18)
-- **Backend (Node.js):** Next.js Route Handlers
-- **Auth:** `jose` (JWT) + `bcryptjs`
-- **Styling:** Tailwind CSS
+- Next.js 15 (App Router) and React 19, plain JavaScript, Tailwind CSS
+- SQLite through `better-sqlite3`: one file, no database server
+- Sessions: signed JWT in an `httpOnly` cookie (`jose`); passwords hashed
+  with `bcryptjs`
 
-## Getting started
+## Run it on your computer
+
+Needs Node.js 20 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local   # set a real JWT_SECRET
 npm run dev
 ```
 
-Open <http://localhost:3000>. Visit `/register` once to create the first
-admin; after that the page disables itself and only an admin can enrol new
-users from `/admin/users`.
+Open <http://localhost:3000/register> once to create the superadmin account.
+The page closes itself as soon as one exists.
 
-## Project structure
+## Settings
+
+Both are optional; copy `.env.example` to `.env.local` to set them.
+
+| Variable | Meaning |
+|----------|---------|
+| `CTAI_DATA_DIR` | Folder for the database and logos. **Set this on a server**, to a folder outside the app, so a new deploy can never wipe the accounts. Default: `./data` |
+| `JWT_SECRET` | Key that signs sign-in cookies. Left empty, the app makes one and keeps it in the data folder |
+
+## Commands
+
+| Command | Does |
+|---------|------|
+| `npm run dev` | Development server |
+| `npm run build`, then `node server.js` | Production |
+| `npm run lint` | Checks the code for mistakes |
+| `npm run db-status` | Shows which database is in use and what is in it |
+| `npm run create-admin -- --email you@school.in --password newSecret123` | Resets a forgotten superadmin or admin password (or creates an account). Add `--reset-2fa` if the phone with the authenticator app is lost |
+
+## Where things are
 
 ```
-app/
-  admin/             Admin dashboard, sections, user enrolment
-  api/               Node.js route handlers (auth, progress, admin)
-  curriculum/        Class index + per-class unit pages
-  dashboard/         Student & teacher dashboards
-  login, register    Auth pages (register = first-admin bootstrap)
-components/          Client components (UnitCard, LogoutButton, admin/*)
+app/                 Pages and API routes
+components/          Screens' interactive parts; present/ holds the slide deck
 data/
-  curriculum.js      Class 3-8 curriculum data
-  store.json         Auto-created JSON store (gitignored)
-lib/
-  auth.js            JWT signing, cookie helpers, getCurrentUser()
-  db.js              File-backed store for users, sections, progress
-  adminGuard.js      requireAdmin() helper for admin routes
+  curriculum.js        Chapters: outcomes, examples, questions 1-3, teacher notes
+  extra-exercises.js   Questions 4 onwards
+  answer-alternates.js Other accepted answers for typed questions
+  present/             Slide pictures, prompts and class checks
+lib/                 Database, sign-in, marking, access rules
+scripts/             create-admin, db-status
+server.js            Starts the app in production
 ```
 
-## Notes
+## Put it online
 
-- The store is now SQLite (`data/portal.db`), set the
-  `CTAI_DATA_DIR` env var to keep it OUTSIDE the deploy folder so
-  redeploys never wipe it.
-- For Postgres swap (Vercel-friendly), see `lib/db.js`.
-
-## Deploying
-
-- **Hostinger** (most common cause of "accounts wiped after commit"):
-  see `HOSTINGER.md`.
-- **Synology NAS** (Container Manager / Docker): see `SYNOLOGY.md`.
-- For a basic VPS, set `CTAI_DATA_DIR=/var/lib/ctai` (or any folder
-  outside the app) before `npm run start`.
+- **Hostinger:** [HOSTINGER.md](HOSTINGER.md)
+- **Synology NAS (Docker):** [SYNOLOGY.md](SYNOLOGY.md)
+- **Any server with Docker:** `docker compose up -d --build`
+- **Any other server:** set `CTAI_DATA_DIR` to a folder outside the app, then
+  `npm install && npm run build && node server.js`

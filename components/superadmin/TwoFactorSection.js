@@ -151,7 +151,7 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
           <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
             <li>Open your authenticator app and add a new account.</li>
             <li>
-              Scan this QR code, or use the 'enter a key' option and paste the
+              Scan this QR code, or use the &quot;enter a key&quot; option and paste the
               secret below:
             </li>
           </ol>

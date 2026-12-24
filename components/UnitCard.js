@@ -1,25 +1,20 @@
 import Link from "next/link";
+import StatusBadge from "@/components/StatusBadge";
 
-const STATUS_LABEL = {
-  not_started: "Not started",
-  in_progress: "In progress",
-  completed: "Completed",
+const LOCK_TEXT = {
+  other_class: (classLevel) => `Only for Class ${classLevel} students`,
+  no_section: () => "Opens once you are placed in a section",
+  locked: () => "Waiting for teacher to unlock",
 };
 
-const STATUS_STYLE = {
-  not_started: "bg-slate-100 text-slate-700",
-  in_progress: "bg-amber-100 text-amber-800",
-  completed: "bg-emerald-100 text-emerald-800",
-};
-
-export default function UnitCard({
-  unit,
-  initialStatus,
-  canTrack,
-  classLevel,
-}) {
+// One chapter on the class page. `status` is shown only to students of the
+// class. Visitors who are not signed in can still read the outline.
+export default function UnitCard({ unit, classLevel, status }) {
+  const { lockReason } = unit;
   const hasPractice = (unit.exerciseCount || 0) > 0;
-  const locked = !!unit.locked;
+  const visitor = lockReason === "signed_out";
+  const locked = !!lockReason && !visitor;
+  const href = `/curriculum/${classLevel}/${unit.id}`;
 
   return (
     <article className={`card flex flex-col ${locked ? "opacity-70" : ""}`}>
@@ -32,11 +27,7 @@ export default function UnitCard({
             </span>
           )}
         </h3>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLE[initialStatus] || STATUS_STYLE.not_started}`}
-        >
-          {STATUS_LABEL[initialStatus] || STATUS_LABEL.not_started}
-        </span>
+        {status && <StatusBadge status={status} />}
       </div>
 
       <div className="mt-3">
@@ -53,18 +44,14 @@ export default function UnitCard({
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         {locked ? (
           <span className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
-            🔒{" "}
-            {unit.lockReason === "other_class"
-              ? "Only for Class " + classLevel + " students"
-              : unit.lockReason === "no_section"
-                ? "Opens once you are placed in a section"
-                : "Waiting for teacher to unlock"}
+            🔒 {LOCK_TEXT[lockReason](classLevel)}
           </span>
+        ) : visitor ? (
+          <Link href={href} prefetch={false} className="btn-outline">
+            View outline
+          </Link>
         ) : (
-          <Link
-            href={`/curriculum/${classLevel}/${unit.id}`}
-            className="btn-primary"
-          >
+          <Link href={href} prefetch={false} className="btn-primary">
             {hasPractice ? "Open chapter & practice" : "Open chapter"}
           </Link>
         )}
@@ -72,6 +59,7 @@ export default function UnitCard({
           <span className="text-xs text-slate-500">
             {unit.exerciseCount} graded question
             {unit.exerciseCount === 1 ? "" : "s"}
+            {visitor ? " after sign-in" : ""}
           </span>
         )}
       </div>
