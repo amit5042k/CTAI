@@ -4,27 +4,39 @@ import { useState } from "react";
 import { C, PAL, SOFT, Panel, Svg, Btn, Txt, clamp, sin, cos } from "./kit";
 
 // ---------------------------------------------------------------- share
+// Largest grid of n dots that fits on a plate: [columns, spacing].
+function plateGrid(n, width, height) {
+  let best = [1, 0];
+  for (let cols = 1; cols <= Math.max(1, n); cols++) {
+    const gap = Math.min(44, width / cols, height / Math.ceil(n / cols));
+    if (gap >= best[1]) best = [cols, gap];
+  }
+  return best;
+}
+
 export function Share({ total = 13, groups = 4, interactive }) {
   const [t, setT] = useState(total);
   const [g, setG] = useState(groups);
   const each = Math.floor(t / g), left = t % g;
   const pw = Math.min(260, 1240 / g);
+  const [cols, gap] = plateGrid(each, (pw - 24) * 0.72, 260 * 0.72);
+  const rows = Math.ceil(each / cols);
   return (
     <Panel readout={`${t} shared among ${g} = ${each} each${left ? `, ${left} left over` : ", none left over"}`}
       controls={interactive && <>
         <Btn onClick={() => setT((x) => Math.max(1, x - 1))}>− item</Btn><Btn onClick={() => setT((x) => Math.min(40, x + 1))}>+ item</Btn>
         <Btn onClick={() => setG((x) => Math.max(1, x - 1))}>− plate</Btn><Btn onClick={() => setG((x) => Math.min(8, x + 1))}>+ plate</Btn>
       </>}>
-      <Svg w={g * pw + 220} h={340}>
+      <Svg w={g * pw + 220} h={356}>
         {Array.from({ length: g }, (_, k) => {
           const cx = k * pw + pw / 2;
           return (
             <g key={k}>
               <ellipse cx={cx} cy={190} rx={pw / 2 - 12} ry={130} fill={C.faint} stroke={C.line} strokeWidth={4} />
-              {Array.from({ length: each }, (_, j) => {
-                const cols = Math.max(2, Math.floor((pw - 60) / 44));
-                return <circle key={j} cx={cx - ((Math.min(each, cols) - 1) * 44) / 2 + (j % cols) * 44} cy={110 + Math.floor(j / cols) * 44} r={17} fill={PAL[k % PAL.length]} />;
-              })}
+              {Array.from({ length: each }, (_, j) => (
+                <circle key={j} cx={cx + ((j % cols) - (cols - 1) / 2) * gap} cy={190 + (Math.floor(j / cols) - (rows - 1) / 2) * gap}
+                  r={gap * 0.39} fill={PAL[k % PAL.length]} />
+              ))}
               <Txt x={cx} y={335} s={24} w={700} fill={C.muted}>{each}</Txt>
             </g>
           );

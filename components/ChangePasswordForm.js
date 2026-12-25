@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Field from "@/components/Field";
 
 export default function ChangePasswordForm({ minLength = 8 }) {
   const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirm: "" });
@@ -44,8 +45,7 @@ export default function ChangePasswordForm({ minLength = 8 }) {
         Pick a new password (at least {minLength} characters).
       </p>
       <div className="mt-4 space-y-3">
-        <div>
-          <label className="label">Current password</label>
+        <Field label="Current password">
           <input
             type="password"
             required
@@ -55,9 +55,8 @@ export default function ChangePasswordForm({ minLength = 8 }) {
               setForm({ ...form, currentPassword: e.target.value })
             }
           />
-        </div>
-        <div>
-          <label className="label">New password</label>
+        </Field>
+        <Field label="New password">
           <input
             type="password"
             required
@@ -66,9 +65,8 @@ export default function ChangePasswordForm({ minLength = 8 }) {
             value={form.newPassword}
             onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
           />
-        </div>
-        <div>
-          <label className="label">Confirm new password</label>
+        </Field>
+        <Field label="Confirm new password">
           <input
             type="password"
             required
@@ -77,7 +75,7 @@ export default function ChangePasswordForm({ minLength = 8 }) {
             value={form.confirm}
             onChange={(e) => setForm({ ...form, confirm: e.target.value })}
           />
-        </div>
+        </Field>
       </div>
       {error && (
         <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">

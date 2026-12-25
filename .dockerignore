@@ -8,6 +8,8 @@ node_modules
 npm-debug.log*
 
 # not needed at runtime
+.github
+tests
 docs
 *.md
 data/*.pdf

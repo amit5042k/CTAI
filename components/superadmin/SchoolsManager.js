@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 export default function SchoolsManager({ initialSchools }) {
   const router = useRouter();
@@ -75,8 +76,7 @@ export default function SchoolsManager({ initialSchools }) {
       <form onSubmit={add} className="card">
         <h2 className="font-semibold">Create a new school</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-3">
-          <div>
-            <label className="label">School name</label>
+          <Field label="School name">
             <input
               required
               className="input"
@@ -84,9 +84,8 @@ export default function SchoolsManager({ initialSchools }) {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Code</label>
+          </Field>
+          <Field label="Code">
             <input
               required
               className="input"
@@ -94,7 +93,7 @@ export default function SchoolsManager({ initialSchools }) {
               value={form.code}
               onChange={(e) => setForm({ ...form, code: e.target.value })}
             />
-          </div>
+          </Field>
           <div className="flex items-end">
             <button disabled={saving} className="btn-primary w-full">
               {saving ? "Adding..." : "Add school"}

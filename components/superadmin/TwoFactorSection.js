@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 export default function TwoFactorSection({ twoFactorEnabled }) {
   const router = useRouter();
@@ -88,8 +89,7 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
           your authenticator app.
         </p>
         <div className="mt-4 space-y-3">
-          <div>
-            <label className="label">Password</label>
+          <Field label="Password">
             <input
               type="password"
               required
@@ -97,9 +97,8 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
             />
-          </div>
-          <div>
-            <label className="label">Authenticator code</label>
+          </Field>
+          <Field label="Authenticator code">
             <input
               inputMode="numeric"
               pattern="[0-9]{6}"
@@ -111,7 +110,7 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
                 setDisableCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
             />
-          </div>
+          </Field>
         </div>
         {error && (
           <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -180,8 +179,7 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
               </div>
             </div>
           </div>
-          <div>
-            <label className="label">Enter the 6-digit code shown in your app</label>
+          <Field label="Enter the 6-digit code shown in your app">
             <input
               inputMode="numeric"
               pattern="[0-9]{6}"
@@ -193,7 +191,7 @@ export default function TwoFactorSection({ twoFactorEnabled }) {
                 setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
               }
             />
-          </div>
+          </Field>
           {error && (
             <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}

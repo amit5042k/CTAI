@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 export default function SectionsManager({
   initialSections,
@@ -100,8 +101,7 @@ export default function SectionsManager({
       <form onSubmit={addSection} className="card">
         <h2 className="font-semibold">Create section</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-4">
-          <div>
-            <label className="label">Class</label>
+          <Field label="Class">
             <select
               className="input"
               value={form.classLevel}
@@ -115,9 +115,8 @@ export default function SectionsManager({
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="label">Section name</label>
+          </Field>
+          <Field label="Section name">
             <input
               required
               placeholder="A"
@@ -125,9 +124,8 @@ export default function SectionsManager({
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Class teacher</label>
+          </Field>
+          <Field label="Class teacher">
             <select
               className="input"
               value={form.classTeacherId}
@@ -142,7 +140,7 @@ export default function SectionsManager({
                 </option>
               ))}
             </select>
-          </div>
+          </Field>
           <div className="flex items-end">
             <button disabled={saving} className="btn-primary w-full">
               {saving ? "Saving..." : "Add section"}

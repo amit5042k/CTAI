@@ -80,7 +80,7 @@
   <figure class="w90"><img src="img/login.jpg" alt="School sign-in page"><figcaption>Every school gets its own branded sign-in page at <code>/&lt;school-code&gt;</code>.</figcaption></figure>
   <div class="two" style="grid-template-columns:1fr 1fr 1fr; font-size:9pt; margin-top:14pt">
     <div><h3 style="margin:0">Who this is for</h3>School owners, principals, teachers, and whoever runs the server.</div>
-    <div><h3 style="margin:0">App version</h3>24 December 2026, branch <code>claude/cbse-ctai-curriculum-app-kyooB</code></div>
+    <div><h3 style="margin:0">App version</h3>25 December 2026, branch <code>claude/cbse-ctai-curriculum-app-kyooB</code></div>
     <div><h3 style="margin:0">Curriculum basis</h3>CBSE CT &amp; AI Student and Teacher Handbooks, Classes 3–8, 2026–27 (first edition, March 2026)</div>
   </div>
 </section>
@@ -379,9 +379,10 @@
     <li><b>First visit</b> <code>/register</code> once to create the superadmin.</li>
   </ol>
   <h2>After each update</h2>
-  <p>A push to GitHub only copies the new code to the server; the site has to be built from it. In hPanel → Node.js: <b>Run NPM Install</b> → <b>Run NPM Script → build</b> → <b>Restart</b>. If your plan has a Deployments page that builds by itself, wait until it says it has finished.</p>
+  <p>On GitHub, look at the mark next to your latest commit. A <b class="done">green tick ✓</b> means all automatic checks passed; a <b style="color:#b91c1c">red cross ✗</b> means they found a problem, so stop there and have it looked at. Then, in hPanel → Node.js: <b>Run NPM Install</b> → <b>Run NPM Script → build</b> → <b>Restart</b>. If your plan has a Deployments page that builds by itself, wait until it says it has finished.</p>
+  <div class="call warn"><b>The checks warn, they do not stop</b>Hostinger copies the new code whether the mark is green or red. To decide yourself, switch Auto-deploy off in hPanel → Git and click Deploy once the tick is green.</div>
   <div class="call tip"><b>“The portal is being updated”</b>Until the build is done, visitors see this friendly page instead of an error. It goes away by itself. If it does not, the build did not finish: run the three steps again and read the message of the build.</div>
-  <h2>Synology NAS (Docker)</h2>
+  <h2 style="break-before: page; margin-top: 0">Synology NAS (Docker)</h2>
   <p>Put the code in <code>/volume1/docker/ctai-app</code> and the data in a separate <code>/volume1/docker/ctai-data</code>. Set <code>CTAI_DATA_PATH</code> in <code>.env</code> and create the project in Container Manager from the included <code>docker-compose.yml</code>. There are no permissions to set: the app runs as whoever owns the data folder.</p>
   <h2>Backups</h2>
   <p>Copy the whole data folder at least once a day, for example over SSH: <code>tar -czf ctai-backup-$(date +%F).tar.gz ~/ctai-data</code>. The code itself is safe in GitHub.</p>
@@ -407,7 +408,8 @@
     <tr><td>Instant right / wrong, fair marking of typed answers</td><td class="done">Done</td></tr>
     <tr><td>Automatic progress; dashboard with locks and direct links</td><td class="done">Done</td></tr>
     <tr><td>All pages fit phones</td><td class="done">Done</td></tr>
-    <tr><td rowspan="2"><b>Running it</b></td><td>One-file database in a folder of your choice; Hostinger and Synology guides</td><td class="done">Done</td></tr>
+    <tr><td rowspan="3"><b>Running it</b></td><td>One-file database in a folder of your choice; Hostinger and Synology guides</td><td class="done">Done</td></tr>
+    <tr><td>Automatic checks on GitHub after every push: questions, marking, locks, sign-in, screens and slides</td><td class="done">Done</td></tr>
     <tr><td>Tools: <code>create-admin</code>, <code>db-status</code></td><td class="done">Done</td></tr>
     <tr><td><b>Reports</b></td><td>Every try is recorded, but not yet shown as reports</td><td class="part">Partly</td></tr>
   </table>
@@ -427,7 +429,6 @@
     <tr><td><span class="pill should">S4</span></td><td>Year-end promotion: move a whole section to the next class.</td><td>Needed every April.</td><td>Developer</td></tr>
     <tr><td><span class="pill should">S5</span></td><td>Review of all questions, examples and teacher notes by a subject teacher.</td><td>The content has been checked for mistakes, but not yet by an educator.</td><td>Teachers</td></tr>
     <tr><td><span class="pill should">S6</span></td><td>Two-step sign-in for school admins.</td><td>Admins can reset every password in their school.</td><td>Developer</td></tr>
-    <tr><td><span class="pill should">S7</span></td><td>Automatic tests on every push.</td><td>Would catch most errors before they reach the server.</td><td>Developer</td></tr>
     <tr><td><span class="pill could">C1</span></td><td>Pictures in the students' questions and examples.</td><td>The handbooks are very visual; so far only the slides have illustrations.</td><td>Developer + teachers</td></tr>
     <tr><td><span class="pill could">C2</span></td><td>Hindi / bilingual content and screens.</td><td>Wider reach.</td><td>Translator + developer</td></tr>
     <tr><td><span class="pill could">C3</span></td><td>Assignments and timed tests with due dates.</td><td>Formal assessment, not just practice.</td><td>Developer</td></tr>
@@ -440,7 +441,7 @@
 
 <section>
   <h1><b>16</b> Errors found and fixed</h1>
-  <h2 style="margin-top:0">Full review, 24 December 2026</h2>
+  <h2 style="margin-top:0">Full review, 24–25 December 2026</h2>
   <p>Every screen, every question, all 800 slides, the security of the installed parts and the hosting set-up were checked. Each fix was tried on a running copy of the portal.</p>
   <table>
     <thead><tr><th style="width:52%">What was wrong</th><th>Now</th></tr></thead>
@@ -459,6 +460,7 @@
     <tr><td>Slides: the growing cube was drawn scrambled; rotation patterns did not match their order; the balance, map labels and some text were cut off or ran off the slide.</td><td>Redrawn. All 800 slides checked, with every button pressed many times.</td></tr>
     <tr class="group" style="break-before: page"><td colspan="2">Screens and hosting</td></tr>
     <tr><td>On phones, pages were wider than the screen.</td><td>Every page fits.</td></tr>
+    <tr><td>Form fields were not linked to their names, so screen readers could not say what a field was for.</td><td>All are linked, and a tap on the name selects the field.</td></tr>
     <tr><td>The student dashboard's chapter cards did not open the chapter or show locks.</td><td>They do.</td></tr>
     <tr><td>After a push, visitors saw a bare “503” error until the site was rebuilt.</td><td>A friendly “being updated” page, and the site starts by itself after the build.</td></tr>
     <tr><td>The Docker container could not write its own data folder, so it kept restarting.</td><td>It runs as the folder's owner.</td></tr>

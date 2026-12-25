@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 const blank = (schools) => ({
   name: "",
@@ -85,8 +86,7 @@ export default function AdminsManager({ initialAdmins, schools }) {
       <form onSubmit={create} className="card">
         <h2 className="font-semibold">Create a school admin</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="label">School</label>
+          <Field label="School">
             <select
               className="input"
               value={form.schoolId}
@@ -100,18 +100,16 @@ export default function AdminsManager({ initialAdmins, schools }) {
                 </option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="label">Full name</label>
+          </Field>
+          <Field label="Full name">
             <input
               required
               className="input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Email</label>
+          </Field>
+          <Field label="Email">
             <input
               type="email"
               required
@@ -119,9 +117,8 @@ export default function AdminsManager({ initialAdmins, schools }) {
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Temporary password (8+)</label>
+          </Field>
+          <Field label="Temporary password (8+)">
             <input
               required
               minLength={8}
@@ -129,7 +126,7 @@ export default function AdminsManager({ initialAdmins, schools }) {
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
-          </div>
+          </Field>
         </div>
         {error && (
           <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">

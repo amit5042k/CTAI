@@ -55,9 +55,38 @@ Both are optional; copy `.env.example` to `.env.local` to set them.
 |---------|------|
 | `npm run dev` | Development server |
 | `npm run build`, then `node server.js` | Production |
-| `npm run lint` | Checks the code for mistakes |
+| `npm run lint` | Looks for mistakes in the code |
+| `npm test` | Runs all checks (see below). Needs a finished `npm run build` |
 | `npm run db-status` | Shows which database is in use and what is in it |
 | `npm run create-admin -- --email you@school.in --password newSecret123` | Resets a forgotten superadmin or admin password (or creates an account). Add `--reset-2fa` if the phone with the authenticator app is lost |
+
+## Automatic checks
+
+GitHub runs all checks on every push. Next to the commit, a green tick means
+everything passed and a red cross means something is broken; click it to see
+which check failed, in plain words.
+
+| File in `tests/` | Checks |
+|------------------|--------|
+| `content` | Every chapter is complete; no repeats, no hints that give the answer away; every sum written out is right |
+| `marking` | All 802 questions are marked correctly, and fair spellings such as `30 cm²` or `six` count |
+| `access` | Locks, answer keys, other people's pages |
+| `signin` | Passwords, pauses after wrong ones, two-step sign-in, cookies |
+| `data` | Progress, enrolment, CSV import, separate schools, restarts |
+| `setup` | The "being updated" page, moving old data, `create-admin`, `db-status` |
+| `screens` | The main job of every role with real clicks; every page on a phone |
+| `slides` | All 800 slides fit, also after pressing every button many times |
+| `docker/image` | The Docker image (runs only when something it needs has changed) |
+
+They cannot judge whether a question is a good one, or whether its answer is
+true: that still needs a teacher.
+
+To run them on your own computer, install the browser they use once:
+
+```bash
+npm install --no-save playwright && npx playwright install chromium
+npm run build && npm test
+```
 
 ## Where things are
 
@@ -71,6 +100,7 @@ data/
   present/             Slide pictures, prompts and class checks
 lib/                 Database, sign-in, marking, access rules
 scripts/             create-admin, db-status
+tests/               The automatic checks; .github/workflows/ runs them on GitHub
 docs/                The PDF guide; its source is docs/guide/guide.html
 server.js            Starts the app in production
 ```

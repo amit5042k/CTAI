@@ -1,0 +1,41 @@
+# Builds the Docker image (for a Synology NAS) and tries it out. Runs only
+# when something changes that the image depends on.
+name: Docker image
+
+on:
+  push:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker-compose.yml
+      - docker-entrypoint.js
+      - server.js
+      - package.json
+      - package-lock.json
+      - lib/db.js
+      - lib/secret.js
+      - scripts/**
+      - tests/docker/**
+      - .github/workflows/docker.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build the image
+        run: docker build -t ctai-portal .
+      - name: Try it out
+        run: node --test --test-reporter=spec tests/docker/image.test.mjs

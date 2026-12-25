@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 const blank = (classes) => ({
   name: "",
@@ -113,8 +114,7 @@ export default function UsersManager({
       <form onSubmit={enroll} className="card">
         <h2 className="font-semibold">Enrol a new user</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <div>
-            <label className="label">Role</label>
+          <Field label="Role">
             <select
               className="input"
               value={form.role}
@@ -125,18 +125,16 @@ export default function UsersManager({
               <option value="student">Student</option>
               <option value="teacher">Teacher</option>
             </select>
-          </div>
-          <div>
-            <label className="label">Full name</label>
+          </Field>
+          <Field label="Full name">
             <input
               required
               className="input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Email</label>
+          </Field>
+          <Field label="Email">
             <input
               type="email"
               required
@@ -144,9 +142,8 @@ export default function UsersManager({
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Temporary password</label>
+          </Field>
+          <Field label="Temporary password">
             <input
               required
               minLength={6}
@@ -154,11 +151,10 @@ export default function UsersManager({
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
-          </div>
+          </Field>
           {form.role === "student" && (
             <>
-              <div>
-                <label className="label">Class</label>
+              <Field label="Class">
                 <select
                   className="input"
                   value={form.classLevel}
@@ -176,9 +172,8 @@ export default function UsersManager({
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="label">Section</label>
+              </Field>
+              <Field label="Section">
                 <select
                   className="input"
                   value={form.sectionId}
@@ -193,7 +188,7 @@ export default function UsersManager({
                     </option>
                   ))}
                 </select>
-              </div>
+              </Field>
             </>
           )}
         </div>

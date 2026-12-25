@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Field from "@/components/Field";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -80,8 +81,7 @@ export default function LoginPage() {
         </p>
         {stage === "password" && (
           <form onSubmit={submitPassword} className="mt-6 space-y-4">
-            <div>
-              <label className="label">Email</label>
+            <Field label="Email">
               <input
                 type="email"
                 required
@@ -89,9 +89,8 @@ export default function LoginPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
-            </div>
-            <div>
-              <label className="label">Password</label>
+            </Field>
+            <Field label="Password">
               <input
                 type="password"
                 required
@@ -101,7 +100,7 @@ export default function LoginPage() {
                   setForm({ ...form, password: e.target.value })
                 }
               />
-            </div>
+            </Field>
             {error && (
               <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}
@@ -118,8 +117,7 @@ export default function LoginPage() {
         )}
         {stage === "totp" && (
           <form onSubmit={submitCode} className="mt-6 space-y-4">
-            <div>
-              <label className="label">Authenticator code</label>
+            <Field label="Authenticator code">
               <input
                 inputMode="numeric"
                 pattern="[0-9]{6}"
@@ -132,7 +130,7 @@ export default function LoginPage() {
                   setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
               />
-            </div>
+            </Field>
             {error && (
               <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}

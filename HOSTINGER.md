@@ -173,15 +173,22 @@ After confirming step 8:
 A push to GitHub only copies the new code to the server. The site you see
 is *built* from that code, so after every deploy:
 
-1. hPanel → Node.js → **Run NPM Install**
-2. **Run NPM Script** → `build`
-3. **Restart**
+1. On GitHub, look at the mark next to the latest commit: a green tick means
+   all automatic checks passed (they take a few minutes). With a red cross,
+   stop here and have it looked at.
+2. hPanel → Node.js → **Run NPM Install**
+3. **Run NPM Script** → `build`
+4. **Restart**
 
 (If your plan shows a **Deployments** page that installs and builds by
 itself after each push, just wait for it to say it has finished.)
 
 Until the build is done, visitors see "The portal is being updated"
 instead of an error. Accounts and progress are not touched.
+
+The checks warn; they do not stop Hostinger from copying the new code. If
+you would rather decide yourself, switch **Auto-deploy** off in hPanel → Git
+and click **Deploy** once the tick is green.
 
 ---
 

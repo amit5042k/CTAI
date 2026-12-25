@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Field from "@/components/Field";
 
 export default function BootstrapSuperadminPage() {
   const router = useRouter();
@@ -74,17 +75,15 @@ export default function BootstrapSuperadminPage() {
           only once — the moment a superadmin exists, sign-up is disabled.
         </p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="label">Full name</label>
+          <Field label="Full name">
             <input
               required
               className="input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Email</label>
+          </Field>
+          <Field label="Email">
             <input
               type="email"
               required
@@ -92,9 +91,8 @@ export default function BootstrapSuperadminPage() {
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-          </div>
-          <div>
-            <label className="label">Password (min 8 chars)</label>
+          </Field>
+          <Field label="Password (min 8 chars)">
             <input
               type="password"
               required
@@ -103,7 +101,7 @@ export default function BootstrapSuperadminPage() {
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
-          </div>
+          </Field>
           {error && (
             <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
               {error}

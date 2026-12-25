@@ -1,0 +1,49 @@
+# Runs on every push. A green tick next to the commit on GitHub means
+# everything passed; a red cross means something is broken. Click it to see
+# what: the checks have plain names.
+name: Checks
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push makes the checks of the previous one pointless.
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portal:
+    name: Portal
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+      - name: Look for mistakes in the code
+        run: npm run lint
+      - name: Build the site
+        run: npm run build
+        env:
+          CTAI_DATA_DIR: ${{ runner.temp }}/build-data
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Get a browser for the screen and slide checks
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium
+      - name: Run all checks
+        run: npm test
+
+      # New holes are found in all software over time, also without a change
+      # in this project, so this only warns.
+      - name: Known security holes in the installed parts
+        if: always()
+        run: |
+          npm audit --omit=dev || echo "::warning title=Update needed::Some installed parts have known security holes. See this step for the list."
