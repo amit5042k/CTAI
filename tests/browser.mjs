@@ -17,6 +17,17 @@ try {
   );
 }
 
+// Opens an address and waits until the page reacts to clicks and typing: it
+// is visible a moment earlier.
+export async function visit(page, address) {
+  await page.goto(address);
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("a, button, input")].some((element) =>
+      Object.keys(element).some((key) => key.startsWith("__reactProps")),
+    ),
+  );
+}
+
 export async function openBrowser(portal) {
   const browser = await playwright.chromium.launch();
   let errors = [];

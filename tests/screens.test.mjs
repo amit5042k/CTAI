@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { after, test } from "node:test";
-import { openBrowser } from "./browser.mjs";
+import { openBrowser, visit } from "./browser.mjs";
 import { chapters } from "./curriculum.mjs";
 import { createSchool, startPortal, tempFolder } from "./helpers.mjs";
 
@@ -22,9 +22,9 @@ await school.unlock("c5-ct-2");
 
 test("home page and sign-in: a teacher signs in at the school's own page", async () => {
   const page = await browser.pageFor(null);
-  await page.goto("/");
+  await visit(page, "/");
   await page.getByText("80 chapters").waitFor();
-  await page.goto("/SPS-DEL");
+  await visit(page, "/SPS-DEL");
   await page.getByText("Sunrise Public School").first().waitFor();
   await page.getByLabel("Email").fill("roy@sps.demo");
   await page.getByLabel("Password").fill("wrong password");
@@ -49,7 +49,7 @@ test("student on a phone: opens a chapter, is marked at once, sees progress", as
     height: 740,
     phone: true,
   });
-  await page.goto("/dashboard/student");
+  await visit(page, "/dashboard/student");
   await page.locator('a[href="/curriculum/5/c5-ct-1"]').first().click();
   await page.waitForURL("**/c5-ct-1");
   await page.getByText(typed.prompt).waitFor();
@@ -60,14 +60,14 @@ test("student on a phone: opens a chapter, is marked at once, sees progress", as
   const wrong = choice.options[(choice.answerIndex + 1) % 4];
   await page.getByRole("button", { name: wrong }).click();
   await page.getByText("✗ Not quite.").waitFor();
-  await page.goto("/dashboard/student");
+  await visit(page, "/dashboard/student");
   await page.getByText("In progress").first().waitFor();
   browser.assertNoErrors();
 });
 
 test("student: a lost connection is not shown as a wrong answer", async () => {
   const page = await browser.pageFor(cookies.diya);
-  await page.goto("/curriculum/5/c5-ct-1");
+  await visit(page, "/curriculum/5/c5-ct-1");
   await page.route("**/api/exercises/check", (route) => route.abort());
   await page.getByPlaceholder("Type your answer").fill("83");
   await page.getByRole("button", { name: "Check" }).click();
@@ -81,7 +81,7 @@ test("teacher: unlocks a chapter, presents it, and is told when something fails"
     onMessage: (m) => messages.push(m),
   });
   const row = (name) => page.locator("li", { hasText: name }).first();
-  await page.goto("/dashboard/teacher");
+  await visit(page, "/dashboard/teacher");
   await row("Chapter 3:").getByRole("checkbox").click();
   await row("Chapter 3:").getByText("Unlocked").waitFor();
   await page.reload();
@@ -97,7 +97,7 @@ test("teacher: unlocks a chapter, presents it, and is told when something fails"
   await page.waitForURL("**/c5-ct-3");
   await page.getByText("Teacher notes").first().waitFor();
 
-  await page.goto("/dashboard/teacher");
+  await visit(page, "/dashboard/teacher");
   await page.route("**/api/teacher/unlocks", (route) => route.abort());
   await row("Chapter 4:").getByRole("checkbox").click();
   await page.waitForTimeout(300);
@@ -106,7 +106,7 @@ test("teacher: unlocks a chapter, presents it, and is told when something fails"
 
 test("school admin: enrols a child, then a class from a CSV file", async () => {
   const page = await browser.pageFor(cookies.admin, { acceptDownloads: true });
-  await page.goto("/admin/users");
+  await visit(page, "/admin/users");
   const form = page.locator("form", {
     has: page.getByRole("button", { name: "Enrol user" }),
   });
@@ -153,7 +153,7 @@ test("superadmin: adds and removes a school logo", async () => {
     file,
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><circle cx="4" cy="4" r="4"/></svg>',
   );
-  await page.goto("/superadmin/schools");
+  await visit(page, "/superadmin/schools");
   const remove = page.getByRole("button", { name: "Remove", exact: true });
   assert.equal(await remove.count(), 0, "nothing to remove yet");
   for (let round = 0; round < 2; round++) {
@@ -209,7 +209,7 @@ for (const width of [320, 390])
         phone: true,
       });
       for (const address of addresses) {
-        await page.goto(address);
+        await visit(page, address);
         const needed = await page.evaluate(
           () => document.documentElement.scrollWidth,
         );

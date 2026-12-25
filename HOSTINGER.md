@@ -113,6 +113,14 @@ In hPanel: **Advanced → Git**.
 
 Hostinger pulls the repo and deploys.
 
+**Keep the GitHub repository private.** It holds the answers to all practice
+questions; in a public repository anyone can read them. On GitHub:
+**Settings → General → Change visibility → Make private**. Afterwards open
+hPanel → Git once. If it says that access to the repository is missing,
+click **Manage access** and allow it (or use **Generate SSH Key** and add
+that key on GitHub under **Settings → Deploy keys**). See
+[Hostinger's Git page](https://docs.hostinger.com/websites/git).
+
 ---
 
 ## 7. Build and start

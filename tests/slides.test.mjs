@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { openBrowser } from "./browser.mjs";
+import { openBrowser, visit } from "./browser.mjs";
 import { chapters } from "./curriculum.mjs";
 import { createSchool, startPortal } from "./helpers.mjs";
 
@@ -115,7 +115,7 @@ async function forEveryDeck(inspect) {
       const report = (where, what) =>
         problems.push(`${c.id} ${where}: ${what}`);
       try {
-        await page.goto(`/curriculum/${c.classLevel}/${c.id}/present`);
+        await visit(page, `/curriculum/${c.classLevel}/${c.id}/present`);
         await page.locator(".deck-fade").waitFor();
         // Judge the finished picture, not one half-way through moving.
         await page.addStyleTag({
