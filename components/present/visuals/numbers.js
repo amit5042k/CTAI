@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp, group, sin, cos } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, clamp, group, sin, cos, fitText } from "./kit";
 
 // ---------------------------------------------------------------- blocks
 // Base-ten blocks: hundreds flats, tens rods, ones cubes (0–999).
@@ -85,7 +85,11 @@ export function PlaceChart({ labels, digits: d0, point, system = "indian", inter
             <g key={k} style={{ cursor: interactive ? "pointer" : "default" }}
               onClick={() => interactive && setDigits((ds) => ds.map((x2, j) => (j === k ? (x2 + 1) % 10 : x2)))}>
               <rect x={x} y={10} width={cw - 6} height={80} rx={10} fill={col} />
-              <Txt x={x + (cw - 6) / 2} y={50} fill="#fff" s={Math.min(24, (cw - 16) / (l.length * 0.56))} w={700}>{l}</Txt>
+              {/* "Hundred Thousands" on two lines, large enough to read */}
+              {l.split(" ").map((word, line, words) => (
+                <Txt key={word} x={x + (cw - 6) / 2} y={50 + (line - (words.length - 1) / 2) * 27} fill="#fff"
+                  s={Math.min(...words.map((w) => fitText(w, cw - 16, 24)))} w={700}>{word}</Txt>
+              ))}
               <rect x={x} y={100} width={cw - 6} height={140} rx={10} fill="#fff" stroke={col} strokeWidth={3} />
               <Txt x={x + (cw - 6) / 2} y={170} s={84} w={800}>{digits[k]}</Txt>
               {k === intLen - 1 && point != null && <circle cx={x + cw - 3} cy={225} r={9} fill={C.ink} />}
@@ -281,12 +285,11 @@ export function Machine({ steps, input = 7, inputs, min = -Infinity, max = Infin
 // Big lines of working, revealed one at a time.
 export function Worksteps({ lines, notes = [], interactive }) {
   const [k, setK] = useState(interactive ? 1 : lines.length);
-  // Largest text that keeps every line on one row. The explore slide is
+  // Every line stays on one row with its note beside it. The explore slide is
   // about twice as wide as the space beside the text on other slides.
   const room = interactive ? 1440 : 670;
-  const em = (t) => [...t].reduce((sum, ch) => sum + (ch === " " ? 0.28 : 0.64), 0);
   const size = Math.min(56, 300 / lines.length + 18,
-    ...lines.map((l, i) => (room - (notes[i] ? 28 + em(notes[i]) * 22 : 0)) / em(l)));
+    ...lines.map((l, i) => fitText(l, room - (notes[i] ? 330 : 0), 56)));
   return (
     <Panel
       controls={interactive && (
@@ -298,7 +301,7 @@ export function Worksteps({ lines, notes = [], interactive }) {
           <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 28, fontSize: size, whiteSpace: "nowrap",
             fontWeight: 800, color: i === k - 1 ? C.blue : C.ink, fontVariantNumeric: "tabular-nums" }}>
             <span>{l}</span>
-            {notes[i] && <span style={{ fontSize: 24, fontWeight: 600, color: C.muted }}>{notes[i]}</span>}
+            {notes[i] && <span style={{ fontSize: fitText(notes[i], 300, 24), fontWeight: 600, color: C.muted }}>{notes[i]}</span>}
           </div>
         ))}
       </div>

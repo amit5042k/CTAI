@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, sin, cos } from "./kit";
+import { C, PAL, SOFT, Panel, Svg, Btn, Txt, Arrow, sin, cos, fitText } from "./kit";
 
 // ---------------------------------------------------------------- cipher
 const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -313,7 +313,7 @@ export function Hub({ center, spokes, interactive }) {
             <g key={i} style={{ cursor: interactive ? "pointer" : "default" }} onClick={() => interactive && setSel(i)}>
               <line x1={cx} y1={cy} x2={x} y2={y} stroke={PAL[i % PAL.length]} strokeWidth={6} />
               <rect x={x - 150} y={y - 50} width={300} height={100} rx={50} fill={sel === i ? PAL[i % PAL.length] : SOFT[i % SOFT.length]} stroke={PAL[i % PAL.length]} strokeWidth={4} />
-              <Txt x={x} y={y} s={28} w={800} fill={sel === i ? "#fff" : C.ink}>{s.label}</Txt>
+              <Txt x={x} y={y} s={fitText(s.label, 270, 28)} w={800} fill={sel === i ? "#fff" : C.ink}>{s.label}</Txt>
             </g>
           );
         })}

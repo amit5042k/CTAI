@@ -39,7 +39,11 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps --only-shell chromium
       - name: Run all checks
-        run: npm test
+        shell: bash
+        run: npm test | tee checks.txt
+      - name: Say what happened, on the front page of this run
+        if: always() && hashFiles('checks.txt') != ''
+        run: bash .github/summary.sh checks.txt >> "$GITHUB_STEP_SUMMARY"
 
       # New holes are found in all software over time, also without a change
       # in this project, so this only warns.

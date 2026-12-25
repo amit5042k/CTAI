@@ -97,6 +97,13 @@ export function Arrow({ x1, y1, x2, y2, color = C.muted, width = 5, pad = 0, hea
 export const sin = (a) => Math.round(Math.sin(a) * 1e6) / 1e6;
 export const cos = (a) => Math.round(Math.cos(a) * 1e6) / 1e6;
 
+// How wide a text is, in multiples of its font size, and the largest size up
+// to `max` at which it fits a width. Uses the letter widths of a wide font:
+// which font a classroom screen has is not known.
+const textWidth = (text) =>
+  [...String(text)].reduce((sum, ch) => sum + (ch === " " ? 0.35 : 0.72), 0);
+export const fitText = (text, width, max) => Math.min(max, width / textWidth(text));
+
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 export const polar = (cx, cy, r, deg) => [cx + r * cos((deg * Math.PI) / 180), cy - r * sin((deg * Math.PI) / 180)];

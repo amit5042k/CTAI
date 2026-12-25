@@ -80,6 +80,22 @@ function findProblems() {
         b.bottom > p.bottom + 4
       )
         found.add(`text outside its picture: ${name(t)}`);
+      // A label drawn in a box must not be wider than the box. (Names on the
+      // maps have a white edge and may.)
+      if (t.hasAttribute("paint-order")) continue;
+      const middle = [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+      const around = [...picture.querySelectorAll("rect")]
+        .map(box)
+        .filter(
+          (r) =>
+            r.left < middle[0] &&
+            r.right > middle[0] &&
+            r.top < middle[1] &&
+            r.bottom > middle[1],
+        )
+        .sort((x, y) => x.right - x.left - (y.right - y.left))[0];
+      if (around && b.right - b.left > around.right - around.left + 2)
+        found.add(`wider than its box: ${name(t)}`);
     }
   }
   return [...found].slice(0, 5);
