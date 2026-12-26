@@ -1,5 +1,5 @@
 // CTAI (Computational Thinking & AI) curriculum, mapped chapter-wise
-// from the Class 3-8 Student Handbooks bundled in /data/class-N.pdf.
+// to the CBSE Class 3-8 Student Handbooks (published on cbseacademic.nic.in).
 //
 // Classes 3-5: Computational Thinking (CT) only.
 // Classes 6-8: CT (Part 1) + AI (Part 2).

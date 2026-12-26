@@ -113,13 +113,10 @@ In hPanel: **Advanced → Git**.
 
 Hostinger pulls the repo and deploys.
 
-**Keep the GitHub repository private.** It holds the answers to all practice
-questions; in a public repository anyone can read them. On GitHub:
-**Settings → General → Change visibility → Make private**. Afterwards open
-hPanel → Git once. If it says that access to the repository is missing,
-click **Manage access** and allow it (or use **Generate SSH Key** and add
-that key on GitHub under **Settings → Deploy keys**). See
-[Hostinger's Git page](https://docs.hostinger.com/websites/git).
+**The GitHub repository is public.** Anyone can read what is in it, including
+the answers to all practice questions. So never upload real data to it: no
+student lists (CSV or Excel), no copy of the data folder, no passwords. Import
+students only on the portal's own admin page.
 
 ---
 

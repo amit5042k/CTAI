@@ -80,7 +80,7 @@
   <figure class="w90"><img src="img/login.jpg" alt="School sign-in page"><figcaption>Every school gets its own branded sign-in page at <code>/&lt;school-code&gt;</code>.</figcaption></figure>
   <div class="two" style="grid-template-columns:1fr 1fr 1fr; font-size:9pt; margin-top:14pt">
     <div><h3 style="margin:0">Who this is for</h3>School owners, principals, teachers, and whoever runs the server.</div>
-    <div><h3 style="margin:0">App version</h3>25 December 2026, branch <code>claude/cbse-ctai-curriculum-app-kyooB</code></div>
+    <div><h3 style="margin:0">App version</h3>26 December 2026, branch <code>claude/cbse-ctai-curriculum-app-kyooB</code></div>
     <div><h3 style="margin:0">Curriculum basis</h3>CBSE CT &amp; AI Student and Teacher Handbooks, Classes 3–8, 2026–27 (first edition, March 2026)</div>
   </div>
 </section>
@@ -307,7 +307,7 @@
   </table>
   <h2>Every chapter contains</h2>
   <div class="two"><ul><li><b>Introduction:</b> the idea in plain words</li><li>Learning outcomes and activities</li><li><b>2 worked examples</b> with full solutions</li><li><b>10 or more marked questions</b> with explanations</li></ul><ul><li><b>Teacher notes:</b> 4-step timed lesson plan, skills, misconceptions, assessment and differentiation ideas</li><li><b>IFP presentation:</b> 10 slides with an interactive illustration and 2 class checks</li></ul></div>
-  <div class="call warn"><b>Where the content comes from</b>Chapter titles and topics match the CBSE handbooks. The introductions, examples, questions and teacher notes were written originally for this portal; they are not copied from the handbooks. In December 2026 every question, example and class check was read through and every sum recalculated (section 16), but this was not done by a teacher. Before rolling out widely, have a subject teacher review the content (to-do item S5).</div>
+  <div class="call warn"><b>Where the content comes from</b>Chapter titles and topics match the CBSE handbooks. The introductions, examples, questions and teacher notes were written originally for this portal; they are not copied from the handbooks. The handbooks themselves are not part of this project; CBSE publishes them on <code>cbseacademic.nic.in</code>. In December 2026 every question, example and class check was read through and every sum recalculated (section 16), but this was not done by a teacher. Before rolling out widely, have a subject teacher review the content (to-do item S5).</div>
   <div class="call tip"><b>CBSE updates</b>When last checked (October 2026), the March 2026 first editions were the current handbooks, with no corrections published.</div>
 </section>
 
@@ -349,14 +349,20 @@
     <tr><td>Scrambled passwords</td><td>Even someone with the database cannot read them.</td></tr>
     <tr><td>Safe session cookie</td><td>Sign-in lasts 7 days, cannot be read by scripts, and on an HTTPS site is only ever sent over HTTPS.</td></tr>
     <tr><td>School separation</td><td>Every request is checked against the person's school and role. One school can never see another's people or progress.</td></tr>
-    <tr><td>Hidden answer keys</td><td>Answers are checked on the server and never sent to the browser beforehand. But while the project on GitHub is public, anyone can read them there: see to-do item M3.</td></tr>
+    <tr><td>Hidden answer keys</td><td>Answers are checked on the server and never sent to the browser beforehand. They can still be looked up in the public project on GitHub (see below).</td></tr>
     <tr><td>Real locks</td><td>Examples and questions of a closed chapter are not sent at all: not to visitors, not to other classes, not before the teacher unlocks it.</td></tr>
     <tr><td>Two-step sign-in</td><td>The portal owner can require a code from an authenticator app.</td></tr>
     <tr><td>No self-sign-up</td><td>All accounts are created by an admin.</td></tr>
     <tr><td>Password-guessing limit</td><td>Repeated wrong passwords or codes pause sign-in for 15 minutes (section 4).</td></tr>
     <tr><td>Private signing key</td><td>Sign-in cookies are signed with <code>JWT_SECRET</code>, or with a random key the app makes once and keeps in the data folder. Sample values from guides are ignored.</td></tr>
-    <tr><td>Up-to-date parts</td><td>In December 2026 the website framework and all other parts were updated; no known security holes remained on 24 December. New ones are found all the time, so repeat this every few months (to-do item M4).</td></tr>
+    <tr><td>Up-to-date parts</td><td>In December 2026 the website framework and all other parts were updated; no known security holes remained on 24 December. New ones are found all the time, so repeat this every few months (to-do item M3).</td></tr>
   </table>
+  <h2>The project on GitHub is public</h2>
+  <p>That is a choice, and the portal works the same either way. It means two things:</p>
+  <ul>
+    <li><b>Anyone can read the answers there</b>, students included. Treat chapter scores as practice, not as a test.</li>
+    <li><b>Never upload real data to GitHub</b>: no student lists (CSV or Excel), no copy of the data folder, no passwords. Import students only on the portal's own admin page.</li>
+  </ul>
   <h2>Where your data lives</h2>
   <p>Everything (schools, accounts, sections, progress, every try) is in one file, <code>portal.db</code>. Logos sit next to it in <code>logos/</code>, and the signing key in <code>.jwt-secret</code> if <code>JWT_SECRET</code> is not set. The folder is chosen with the setting <code>CTAI_DATA_DIR</code>.</p>
   <div class="two">
@@ -422,8 +428,7 @@
     <thead><tr><th style="width:7%">#</th><th>What</th><th style="width:38%">Why</th><th style="width:13%">Who</th></tr></thead>
     <tr><td><span class="pill must">M1</span></td><td>Set <code>CTAI_DATA_DIR</code> on Hostinger (section 13) and confirm it with <code>npm run db-status</code>.</td><td>Stops accounts being wiped on every push.</td><td>You</td></tr>
     <tr><td><span class="pill must">M2</span></td><td>HTTPS on the domain (Hostinger's free SSL), and a daily backup of the data folder.</td><td>Passwords must not travel unprotected. One folder holds everything, and a deleted school cannot be undone.</td><td>You</td></tr>
-    <tr><td><span class="pill must">M3</span></td><td>Make the project on GitHub private: repository → Settings → General → Change visibility. Then check in hPanel → Git that Hostinger can still reach it.</td><td>It is public, so anyone, students included, can read the answers to all questions there. (No accounts or passwords are in it.)</td><td>You</td></tr>
-    <tr><td><span class="pill must">M4</span></td><td>Update the app's parts every few months.</td><td>New security holes are found in all software over time.</td><td>Developer</td></tr>
+    <tr><td><span class="pill must">M3</span></td><td>Update the app's parts every few months.</td><td>New security holes are found in all software over time.</td><td>Developer</td></tr>
     <tr><td><span class="pill should">S1</span></td><td>Bulk import of teachers (students are done).</td><td>Teachers are still added one at a time.</td><td>Developer</td></tr>
     <tr><td><span class="pill should">S2</span></td><td>Reports: results per question for a section, download as CSV or PDF.</td><td>The tries are already stored; teachers need to see weak areas.</td><td>Developer</td></tr>
     <tr><td><span class="pill should">S3</span></td><td>Forgot-password by email; let teachers change their own password.</td><td>Less work for admins.</td><td>Developer</td></tr>
@@ -432,12 +437,12 @@
     <tr><td><span class="pill should">S6</span></td><td>Two-step sign-in for school admins.</td><td>Admins can reset every password in their school.</td><td>Developer</td></tr>
     <tr><td><span class="pill could">C1</span></td><td>Pictures in the students' questions and examples.</td><td>The handbooks are very visual; so far only the slides have illustrations.</td><td>Developer + teachers</td></tr>
     <tr><td><span class="pill could">C2</span></td><td>Hindi / bilingual content and screens.</td><td>Wider reach.</td><td>Translator + developer</td></tr>
-    <tr><td><span class="pill could">C3</span></td><td>Assignments and timed tests with due dates.</td><td>Formal assessment, not just practice.</td><td>Developer</td></tr>
+    <tr><td><span class="pill could">C3</span></td><td>Assignments and timed tests with due dates.</td><td>Formal assessment, not just practice. Test questions must then be kept out of the public project.</td><td>Developer</td></tr>
     <tr><td><span class="pill could">C4</span></td><td>Badges and streaks.</td><td>Motivation for younger classes.</td><td>Developer</td></tr>
     <tr><td><span class="pill could">C5</span></td><td>Install as a phone app, with offline reading.</td><td>Easier on shared or slow connections.</td><td>Developer</td></tr>
     <tr><td><span class="pill could">C6</span></td><td>Record of admin actions (who deleted or reset what).</td><td>Accountability.</td><td>Developer</td></tr>
   </table>
-  <div class="call tip"><b>Suggested order</b>This week: M1, M2 and M3, all quick settings. Then S5 with your teachers, alongside S2 and S4 before the new school year.</div>
+  <div class="call tip"><b>Suggested order</b>This week: M1 and M2, both quick settings. Then S5 with your teachers, alongside S2 and S4 before the new school year.</div>
 </section>
 
 <section>
